@@ -48,9 +48,9 @@ export const caseStudies: CaseStudy[] = [
     period: "Oct to Nov 2026, still in incubation",
     stack: ["Godot 4.7.2", "GDScript", "Web, Android, desktop exports"],
     built: [
-      "Three of us, one engine, a playable demo. We use Godot 4.7.2 without C#, because Godot 4 cannot export C# to the web. The repository has 138 commits and a plan that says who owns which module.",
+      "Three of us, one engine, a playable demo. We use Godot 4.7.2 without C#, because Godot 4 cannot export C# to the web. The repository has more than 130 commits and a plan that says who owns which module.",
       "Before adding anything I audited the game as a first-time player: headless tests, two full web playthroughs in Chromium, a pass each in Firefox and WebKit, and a full Android playthrough on an emulator. The audit is in docs/AUDIT.md with every bug numbered.",
-      "In November the premise changed: the father is a conscious character trapped in a game his brother made. I prototyped it on separate branches, each tested headless: a stalker with checkpoints, a corridor where shadows do not lie, defiance, an ending composer with 81 endings, and carry-over progress for a second run.",
+      "The team changed the premise in late October: the father is a conscious character trapped in a game his brother made. On Nov 7 I had prototyped it on separate branches, each tested headless: a stalker with checkpoints, a corridor where shadows do not lie, defiance, an ending composer with 81 endings, and carry-over progress for a second run.",
     ],
     result: [
       "Pull requests #42 to #62 were merged into main by Nov 7, 2026.",
@@ -77,6 +77,7 @@ export const caseStudies: CaseStudy[] = [
       "The model is the game master. It writes the archive, including the planted contradictions, and referees whether a quote supports a claim. Whether a quote exists at all is a plain string check in server code, because that is not a judgment call.",
       "Every model verdict has a confidence score. Under 0.6 the screen says the referee is unsure, the teacher decides, and no points move. If the model times out or returns invalid JSON the server falls back to a deterministic offline path.",
       "The server is one file with no dependencies. Run node server.js and open localhost:3000.",
+      "The repository README credits Codex with writing most of the code in one session. I am not claiming the code as hand-written.",
     ],
     result: [
       "It is fully playable with no API key, using the bundled Riverside 1987 case, a solo quick-match mode and a teacher dashboard.",
@@ -103,7 +104,7 @@ export const caseStudies: CaseStudy[] = [
     ],
     result: [
       "It runs with node server.js and no install.",
-      "It was entered in a different track from Cold Case.",
+      "A Devpost write-up is drafted in the repo. I have no record of the submission or of any placing.",
     ],
     failed: [
       "On Jul 21 I made round generation fully playable offline: a custom topic without a key loads a built-in round and says it is in offline mode, so a demo never shows a key error.",
@@ -128,7 +129,7 @@ export const caseStudies: CaseStudy[] = [
       "Zero dependencies and no API key at runtime, so it works offline.",
     ],
     failed: [
-      "The first version accepted a copied answer when two students' instances landed on the same number. The seed-bound proof key fixes it, and the self-test now covers it. Making the seed change the answer and not just the wording, without drifting in difficulty, took several tries.",
+      "The first version accepted a copied answer when two students' instances landed on the same number. The seed-bound proof key fixes it, and the self-test now covers it.",
       "I started by selling it as anti-cheating. On Jul 21 I rebuilt the framing around learning, because copying failing is a side effect of the design and not the point.",
       "There has been no classroom pilot, so the learning gain is unmeasured.",
     ],
@@ -159,25 +160,27 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "band-of-agents",
-    title: "Three agent teams on Band",
-    line: "Rival models review each other's code, and a human signs off before anything ships.",
-    context: "Band of Agents Hackathon (lablab.ai)",
-    period: "Jun 13, 2026",
-    stack: ["Python", "Band SDK", "LangGraph", "CrewAI", "Claude SDK", "Pydantic AI"],
+    title: "Ouroboros on Band",
+    line: "Describe a coding task and six agents build the verification loop it needs, then run it on your repo until your tests pass.",
+    context: "Band of Agents Hackathon (lablab.ai), Track 2: multi-agent software development",
+    period: "Jun 13 to 19, 2026",
+    stack: ["Python", "Band SDK", "Pydantic AI", "LangGraph", "AI/ML API", "Featherless"],
     built: [
-      "The rule was three or more agents from different frameworks, collaborating through Band. A thin wrapper or notification-only use was disqualifying. I built three systems in one day on a shared harness.",
-      "Rollback Room: an author and a rival-model reviewer bounce a fix until it holds, then an engineering manager approves. PriorAuth Tribunal: a healthcare prior-authorization case where gaps are repaired in a loop and a denial is hard-blocked until a medical director signs. Atlas: onboarding where agents recruit each other, gated by dependencies and a security lead.",
-      "Every handoff is a message with mentions, and only the mentioned agent wakes. Every flow has a human gate that blocks forever if nobody answers.",
+      "The rule was three or more agents from different frameworks collaborating through Band, and a thin wrapper or notification-only use was disqualifying. Every coding agent tool runs the same fixed pipeline for a CSS tweak and a database migration, so a weak exit condition ships confident wrong code. Ouroboros designs the loop each task needs.",
+      "Six agents coordinate in one Band room by mention. A loop architect reads the task and decides which checks gate it, which critics vote and whether a human must sign. A loop critic attacks the exit condition and recruits a specialist when the task touches something like auth. A runner drives the loop, a code author patches the file, a QA agent runs your real test command, and a rival reviewer on a different vendor's model sends failures back.",
+      "It started on Jun 13 as three separate systems on a shared harness: Rollback Room, a healthcare prior-authorization tribunal and an onboarding agent called Atlas. Rollback Room became Ouroboros. The other two were not carried forward.",
     ],
     result: [
-      "All three offline demos exit clean and produce byte-identical output on a repeat run.",
-      "The human gate fires in all three, and I checked that with no human reply nothing finalizes.",
+      "Anyone can run it without keys: pipx run ouroboros-loop try runs the loop on a bundled buggy repo, and the package is on PyPI. A hosted demo also posts a run into a real Band room.",
+      "My notes and commit log record the live room fixing a real pytest bug and finalizing only after the suite went green. I did not rerun it today.",
+      "I have no record of the final lablab submission or of any placing, so none is claimed.",
     ],
     failed: [
-      "An adversarial review of my own work found three real bugs. In Rollback Room three specialists told three different incident stories, which then produced an infinite bounce loop. In PriorAuth the repair counter was dropped from a payload, so gap repair could recurse without bound. In Atlas the demo shims invented data the live path would never have received.",
-      "Only the offline demo ran end to end. The live Band path is wired but I never ran it with real agent accounts, and the domain backends are fixtures. They prove the coordination pattern, not a production prior-auth engine.",
+      "An adversarial review of the first three systems found real bugs. In Rollback Room three specialists told three different incident stories, which then caused an infinite bounce loop. In the prior-authorization system a repair counter was dropped from a payload, so gap repair could recurse without bound. In Atlas the demo shims invented data the live path would never receive.",
+      "The domain backends in those first three were fixtures. They proved the coordination pattern, not a production prior-authorization engine.",
+      "When the notes were last updated the demo video was not yet recorded.",
     ],
-    links: [{ label: "Rollback Room source", href: "https://github.com/NataliaMw/ouroboros" }],
+    links: [{ label: "Source", href: "https://github.com/NataliaMw/ouroboros" }],
   },
   {
     slug: "kaggriculture",

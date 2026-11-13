@@ -11,7 +11,7 @@
 - Makes this app the single source. `npm run build` exports everything to `out/`: the live home page and Mercor page copied unchanged into `public/`, plus new `/work/` (9 case studies) and `/cv/`.
 - The home page keeps its design. I only added Case studies and CV to its nav, pointed four tiles at their case studies instead of GitHub, and added a row of links for Brote, Finding Mary, Paso del Niño, Band and Kaggriculture.
 - `npm run lint` and `npm run build` pass.
-- Case studies: Brote, Finding Mary, Cold Case, Because Therefore, Aquí Aprenderás, Paso del Niño, three agent teams on Band, Kaggriculture, AEGIS. Each has what was built, the result, what failed. Private repos (Brote, Finding Mary, PriorAuth Tribunal, Atlas) are not linked.
+- Case studies: Brote, Finding Mary, Cold Case, Because Therefore, Aquí Aprenderás, Paso del Niño, Ouroboros on Band, Kaggriculture, AEGIS. Each has what was built, the result, what failed. Private or missing repos (Brote, Finding Mary) are not linked.
 - CV: transcribed from `docs/NATALIA_MAWYIN_CV_ACT_2025/main.tex`. The phone number is left out on purpose because the page is public. Add it back in `src/content/cv.ts` only if you want it public.
 - Nothing from Jelou beyond what the CV already says.
 
@@ -27,10 +27,10 @@
 
 ## Needs Natalia
 
-- Outcomes not recorded anywhere I could read: Cold Case, Because Therefore, Aquí Aprenderás (OpenAI Build Week), AEGIS (iSAFE), the three Band projects, Paso del Niño (#AIforImpact), Kaggriculture final placement. If any placed, add it to `result`. If not, leave it.
+- Outcomes not recorded anywhere I could read: Cold Case, Because Therefore, Aquí Aprenderás (OpenAI Build Week), AEGIS (iSAFE), Ouroboros (Band), Paso del Niño (#AIforImpact), Kaggriculture final placement. If any placed, add it to `result`. If not, leave it.
 - Your role in Finding Mary (README says three people; I wrote "three of us").
 - Whether Paso del Niño's submission was confirmed by the platform.
-- Whether PriorAuth Tribunal and Atlas are private or deleted (both 404 for the public). Rollback Room redirects to a repo called ouroboros, so I linked that.
+- Whether the Ouroboros lablab submission was finished (notes say the video was unrecorded). I linked github.com/NataliaMw/ouroboros, which the old rollback-room URL redirects to.
 - Phone number on the CV page: left out.
 - Your real TypeDNA recording: `HER_RECORDING` is still null in `public/app.js`, so the hero panel says "Sample rhythm" while the page text says the colors come from how you type. Record at `/#record` and paste it in, or reword the line.
 
