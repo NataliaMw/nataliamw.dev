@@ -1,49 +1,16 @@
 # nataliamw.dev
 
-Personal portfolio site for Natalia Mawyin, built with Next.js, Tailwind CSS, and Framer Motion.
+Source of Natalia Mawyin's portfolio. Next.js static export.
 
-## Tech Stack
-
-- **Next.js 16** with App Router and TypeScript
-- **Tailwind CSS** for utility-first styling
-- **Framer Motion** for scroll-triggered animations
-- **Geist** font family
-
-## Features
-
-- Dark theme with warm amber accents
-- Animated gradient hero section
-- Smooth scroll-based fade-in animations
-- Responsive layout across all devices
-- Minimal, polished design
-
-## Getting Started
+- `/` is the visual home with the live TypeDNA hero. It is plain HTML in `public/` (index.html, style.css, app.js, typedna.js, img/).
+- `/work/` and `/work/<slug>/` are case studies, rendered from `src/content/caseStudies.ts`.
+- `/cv/` is the CV, rendered from `src/content/cv.ts`, which follows `docs/NATALIA_MAWYIN_CV_ACT_2025/main.tex`.
+- `/mercor/` is the Mercor fellowship proposal page.
 
 ```bash
 npm install
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) to view the site.
-
-## Deployment
-
-This site is designed to be deployed on [Vercel](https://vercel.com).
-
-```bash
+npm run lint
 npm run build
 ```
 
-## Structure
-
-```
-src/
-  app/
-    layout.tsx    - Root layout with metadata and fonts
-    page.tsx      - Single-page portfolio with all sections
-    globals.css   - Tailwind directives and custom animations
-```
-
-## License
-
-MIT
+`npm run build` writes the whole site to `out/`. Deploy steps are in PORTFOLIO-STATUS.md.

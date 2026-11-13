@@ -1,0 +1,40 @@
+# Portfolio status, 2026-11-13
+
+## Which version is live
+
+- Live: https://nataliamw.github.io/ . Plain HTML, source in `site/`, which is its own git repo (remote NataliaMw/NataliaMw.github.io, 2 commits, branch main). It has the TypeDNA hero, the tiles and the Mercor page at /mercor/.
+- Not live: this Next.js app. `nataliamw.dev` does not resolve (checked today). Before this branch it was the untouched create-next-app template with invented projects (a Rust "cli-focus" that does not exist). Nothing of that is kept.
+- `cv-page/natalia-mawyin.html` is an older untracked HTML CV. `/cv/` replaces it. Left in place, untracked.
+
+## What this branch does (portfolio-refresh-2026-11, local only, not pushed)
+
+- Makes this app the single source. `npm run build` exports everything to `out/`: the live home page and Mercor page copied unchanged into `public/`, plus new `/work/` (9 case studies) and `/cv/`.
+- The home page keeps its design. I only added Case studies and CV to its nav, pointed four tiles at their case studies instead of GitHub, and added a row of links for Brote, Finding Mary, Paso del Niño, Band and Kaggriculture.
+- `npm run lint` and `npm run build` pass.
+- Case studies: Brote, Finding Mary, Cold Case, Because Therefore, Aquí Aprenderás, Paso del Niño, three agent teams on Band, Kaggriculture, AEGIS. Each has what was built, the result, what failed. Private repos (Brote, Finding Mary, PriorAuth Tribunal, Atlas) are not linked.
+- CV: transcribed from `docs/NATALIA_MAWYIN_CV_ACT_2025/main.tex`. The phone number is left out on purpose because the page is public. Add it back in `src/content/cv.ts` only if you want it public.
+- Nothing from Jelou beyond what the CV already says.
+
+## What you must do to deploy
+
+1. Read every case study once. They come from your repos, notes and my memory file, not from your head. Cut or fix anything that is not how you remember it.
+2. Fill the gaps below, or leave them as they are: the pages claim no outcome that is not recorded.
+3. `cd projects/nataliamw.dev && gh auth switch --user NataliaMw`, then `npm install && npm run lint && npm run build`.
+4. Open `out/` locally (`npx serve out`) and click through /, /work/, /cv/, /mercor/.
+5. Deploy `out/` to the NataliaMw.github.io repo. Easiest: in a clean clone of that repo, delete the old files, copy `out/` contents in (keep `.nojekyll`), commit, push over HTTPS as NataliaMw (the SSH key is the work account). The old site is its git history, so rolling back is one revert.
+6. `gh auth switch --user Nmawyin` when finished.
+7. I did not push, deploy or touch the `site/` repo.
+
+## Needs Natalia
+
+- Outcomes not recorded anywhere I could read: Cold Case, Because Therefore, Aquí Aprenderás (OpenAI Build Week), AEGIS (iSAFE), the three Band projects, Paso del Niño (#AIforImpact), Kaggriculture final placement. If any placed, add it to `result`. If not, leave it.
+- Your role in Finding Mary (README says three people; I wrote "three of us").
+- Whether Paso del Niño's submission was confirmed by the platform.
+- Whether PriorAuth Tribunal and Atlas are private or deleted (both 404 for the public). Rollback Room redirects to a repo called ouroboros, so I linked that.
+- Phone number on the CV page: left out.
+- Your real TypeDNA recording: `HER_RECORDING` is still null in `public/app.js`, so the hero panel says "Sample rhythm" while the page text says the colors come from how you type. Record at `/#record` and paste it in, or reword the line.
+
+## Not verified
+
+- Every claim about your projects comes from local files and notes (READMEs, git logs, docs/AUDIT.md, VERIFICATION.md, strategy notes). I did not rerun the games, the Android app or the Kaggle arena today. Brote's emulator behavior, the web zero-error result and Kaggle numbers are as recorded in those notes.
+- Competition rules and prizes are not on the pages, so none needed checking.

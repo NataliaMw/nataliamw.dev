@@ -1,21 +1,15 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Hanken_Grotesk, Martian_Mono, Unbounded } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const display = Unbounded({ variable: "--font-display", subsets: ["latin"], weight: ["600", "800"] });
+const text = Hanken_Grotesk({ variable: "--font-text", subsets: ["latin"] });
+const mono = Martian_Mono({ variable: "--font-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Natalia Mawyin | Software Engineer",
+  title: "Natalia Mawyin",
   description:
-    "Personal portfolio of Natalia Mawyin. Software Engineer, builder, and creator crafting thoughtful digital experiences.",
+    "Case studies and CV of Natalia Mawyin Cabay, Tech Lead at Jelou AI. Agents, workflow engines, games and what failed along the way.",
 };
 
 export default function RootLayout({
@@ -24,11 +18,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="en" className={`${display.variable} ${text.variable} ${mono.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }

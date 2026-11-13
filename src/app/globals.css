@@ -1,42 +1,202 @@
-@import "tailwindcss";
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+:root {
+  --ground: #f3f4f6;
+  --ink: #121419;
+  --muted: #5a6170;
+  --rule: #d3d7de;
+  --accent: hsl(190 64% 33%);
+  --display: var(--font-display), "Arial Black", system-ui, sans-serif;
+  --text: var(--font-text), "Helvetica Neue", Arial, system-ui, sans-serif;
+  --mono: var(--font-mono), ui-monospace, Menlo, monospace;
+  color-scheme: light dark;
 }
 
-:root {
-  --background: #0a0a0a;
-  --foreground: #ededed;
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101117;
+    --ink: #eceef3;
+    --muted: #9ba2b1;
+    --rule: #2a2e39;
+    --accent: hsl(190 82% 68%);
+  }
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--text);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
 }
 
-html {
-  scroll-behavior: smooth;
+a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
 }
 
-@keyframes gradient-shift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 
-.animated-gradient {
-  background: linear-gradient(
-    -45deg,
-    #0a0a0a,
-    #1a0a1e,
-    #0a1a2e,
-    #1e0a0a,
-    #0a0a0a
-  );
-  background-size: 400% 400%;
-  animation: gradient-shift 15s ease infinite;
+h1,
+h2,
+h3,
+p,
+ul,
+dl {
+  margin: 0;
+}
+
+.page {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 1rem clamp(1rem, 4vw, 2rem) 4rem;
+}
+
+.topnav {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.5rem 2.5rem;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
+
+.topnav a {
+  color: var(--ink);
+}
+
+.topnav-links {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.page-title {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(1.8rem, 6vw, 2.8rem);
+  line-height: 1.1;
+  text-wrap: balance;
+  margin-bottom: 1rem;
+}
+
+.lede {
+  font-size: 1.2rem;
+  color: var(--muted);
+  margin-bottom: 2rem;
+}
+
+.study-context {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+  margin-bottom: 0.6rem;
+}
+
+.facts {
+  display: grid;
+  gap: 0.75rem;
+  padding-block: 1.25rem;
+  margin-bottom: 1rem;
+  border-block: 1px solid var(--rule);
+}
+
+.facts dt,
+.skills dt {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.facts dd,
+.skills dd {
+  margin: 0;
+}
+
+.study-section {
+  margin-top: 2.5rem;
+}
+
+.study-section h2 {
+  font-family: var(--display);
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
+}
+
+.study-section p + p {
+  margin-top: 1rem;
+}
+
+.study-section ul {
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.cv-role {
+  margin-bottom: 2rem;
+}
+
+.cv-role h3,
+.study-section h3 {
+  font-size: 1.05rem;
+  margin-bottom: 0.2rem;
+}
+
+.skills {
+  display: grid;
+  gap: 1rem;
+}
+
+.study-links {
+  display: flex;
+  gap: 1.5rem;
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+
+.study-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.study-list a {
+  display: grid;
+  gap: 0.3rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.study-list a:hover {
+  border-color: var(--accent);
+}
+
+.study-list b {
+  font-family: var(--display);
+  font-size: 1.1rem;
+}
+
+.study-list span {
+  color: var(--muted);
+}
+
+.study-list .study-context {
+  color: var(--accent);
+  margin: 0;
 }
