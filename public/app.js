@@ -49,6 +49,8 @@ const meter = $("meter");
 
 $("sentence").textContent = SENTENCE;
 if (!herIsRecorded) $("her-label").textContent = "Sample rhythm";
+if (!herIsRecorded) $("palette-note").textContent = "This page's colors come from a sample typing rhythm. Mine goes here once recorded.";
+
 herCanvas.setAttribute("aria-label", `A generative helix drawn from ${herIsRecorded ? "Natalia's" : "a sample"} typing rhythm: ${herConfig.strands.length} strands, ${herConfig.symmetry}-fold turn`);
 
 let youProfile = null;

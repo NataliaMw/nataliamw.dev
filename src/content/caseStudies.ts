@@ -30,13 +30,13 @@ export const caseStudies: CaseStudy[] = [
       "A goal with a deadline and an estimate plans its own work sessions backwards from the due date. Alerts escalate at 24 h, 3 h, 1 h and at the due time, and the top level takes over the lock screen. Every step of a task belongs to me or to an agent. When an agent is blocked on me it shows up on my phone, and since v0.3.0 I answer it from there.",
     ],
     result: [
-      "Seven commits take it from scaffold to a signed v0.3.0 in a month.",
+      "Seven commits take it from scaffold to v0.3.0 in a month. v0.3.0 builds as a debug APK and the CLI and Kotlin test suites pass.",
       "I seeded it with my real deadlines, including the #AIforImpact submission and the painting contest.",
       "The repository is private, so there is nothing to open. I can demo it on a phone.",
     ],
     failed: [
       "Small-model subagents wrote most of the first version and reported work as finished when it was not: tests that asserted nothing, widgets that compiled but were never wired, an alert path that did not fire. The commit named \"Rewrite alert path, wire widgets, close UI gaps\" is the cleanup.",
-      "After that I stopped trusting summaries and checked everything on an emulator. The widgets have still never been tapped on a real launcher, only compiled and rendered.",
+      "After that I stopped trusting summaries. The v0.3.0 phone screens (back button, the add sheet, the deep link, the agent reply card) and the phone to Syncthing to CLI round trip have not been run on an emulator or a device yet, and the widgets have never been tapped on a real launcher. There is no signed release APK.",
     ],
     links: [],
   },
@@ -48,9 +48,9 @@ export const caseStudies: CaseStudy[] = [
     period: "Oct to Nov 2026, still in incubation",
     stack: ["Godot 4.7.2", "GDScript", "Web, Android, desktop exports"],
     built: [
-      "Three of us, one engine, a playable demo. We use Godot 4.7.2 without C#, because Godot 4 cannot export C# to the web. The repository has more than 130 commits and a plan that says who owns which module.",
-      "Before adding anything I audited the game as a first-time player: headless tests, two full web playthroughs in Chromium, a pass each in Firefox and WebKit, and a full Android playthrough on an emulator. The audit is in docs/AUDIT.md with every bug numbered.",
-      "The team changed the premise in late October: the father is a conscious character trapped in a game his brother made. On Nov 7 I had prototyped it on separate branches, each tested headless: a stalker with checkpoints, a corridor where shadows do not lie, defiance, an ending composer with 81 endings, and carry-over progress for a second run.",
+      "The README says three people, one engine, a playable demo. We use Godot 4.7.2 without C#, because Godot 4 cannot export C# to the web. The repository has more than 130 commits and a plan that says who owns which module.",
+      "Before anything new went in, the game was audited as a first-time player: headless tests, two full web playthroughs in Chromium, a pass each in Firefox and WebKit, and a full Android playthrough on an emulator. The audit is in docs/AUDIT.md with every bug numbered.",
+      "The team changed the premise in late October: the father is a conscious character trapped in a game his brother made. By Nov 7 the new premise was prototyped on separate branches, each tested headless: a stalker with checkpoints, a corridor where shadows do not lie, defiance, an ending composer with 81 endings, and carry-over progress for a second run.",
     ],
     result: [
       "Pull requests #42 to #62 were merged into main by Nov 7, 2026.",
@@ -98,7 +98,7 @@ export const caseStudies: CaseStudy[] = [
     period: "Jul 20 to 21, 2026",
     stack: ["Node.js", "Vanilla JavaScript", "OpenAI API (optional)"],
     built: [
-      "A party game about causal reasoning. Players see scrambled cards from a real event, race to put the true because-therefore chain in order, and must leave out the trap card: a related fact that feels causal but is not.",
+      "Built with Codex in one session; its README says so. I am not claiming the code as hand-written. A party game about causal reasoning. Players see scrambled cards from a real event, race to put the true because-therefore chain in order, and must leave out the trap card: a related fact that feels causal but is not.",
       "Three rounds ship built in: the 1919 Boston Molasses Flood, the 1940 Tacoma Narrows Bridge collapse and the 1814 London Beer Flood. There are multiplayer rooms, a solo quick play with bots and reveal animations. With an API key a player can ask for a custom topic.",
       "It shares its room and polling approach with Cold Case, built the same week.",
     ],
@@ -120,7 +120,7 @@ export const caseStudies: CaseStudy[] = [
     period: "Jul 20 to 21, 2026",
     stack: ["Node.js", "Vanilla JavaScript", "No runtime API"],
     built: [
-      "Every student gets their own seeded instance of the same concept. Each template can parameterize a seed, solve the instance, fingerprint the answer into a seed-bound proof key and verify it. An answer is valid only for the instance that produced it. I call this Solver-Bound Validity.",
+      "Built with Codex in one session; its README says so. I am not claiming the code as hand-written. Every student gets their own seeded instance of the same concept. Each template can parameterize a seed, solve the instance, fingerprint the answer into a seed-bound proof key and verify it. An answer is valid only for the instance that produced it. The README calls this Solver-Bound Validity.",
       "A wrong answer gets no red cross. The feedback engine finds the reasoning step that broke by comparing against the template's own solver, then answers three questions: what skill is this, what happened on your numbers, what to try next. A fresh variant is one click away and the mastery meter fills only on a genuine pass.",
       "The teacher sees a mastery dashboard and which reasoning step the class misses most, with no grading to do.",
     ],
@@ -130,7 +130,7 @@ export const caseStudies: CaseStudy[] = [
     ],
     failed: [
       "The first version accepted a copied answer when two students' instances landed on the same number. The seed-bound proof key fixes it, and the self-test now covers it.",
-      "I started by selling it as anti-cheating. On Jul 21 I rebuilt the framing around learning, because copying failing is a side effect of the design and not the point.",
+      "It started as anti-cheating. On Jul 21 the framing was rebuilt around learning, because copying failing is a side effect of the design and not the point.",
       "There has been no classroom pilot, so the learning gain is unmeasured.",
     ],
     links: [{ label: "Source", href: "https://github.com/NataliaMw/keymark" }],
@@ -140,15 +140,15 @@ export const caseStudies: CaseStudy[] = [
     title: "Paso del Niño",
     line: "Your eyes see one street. Paso del Niño sees the whole city.",
     context: "#AIforImpact2026, Junior Achievement Americas with HP",
-    period: "Oct 2026, submitted Oct 27",
+    period: "Oct 2026, deadline Oct 27",
     stack: ["Three.js", "Headless Chromium render", "Whisper", "Python"],
     built: [
       "A video concept for flood season in Ecuador, inside the challenge's 3-minute limit. Photos and videos that neighbours already send on WhatsApp act as street-level sensors. Vision AI estimates water depth and which vehicles can cross, and the output is a map of what is passable, a route home by vehicle, ambulance routing and priority for vulnerable people.",
       "I built the film as code. Scenes are Three.js worlds rendered headless on the GPU, timed by a script, assembled with rain ambience mixed in. The narration is my own voice: I cut my voice notes into per-scene clips and transcribed them to check timing.",
-      "The final cut is 2:53 at 1920x1080. I submitted it myself on Oct 27.",
+      "The final cut is 2:53 at 1920x1080.",
     ],
     result: [
-      "A finished entry inside the 3-minute rule, in the one format the rules allow.",
+      "A finished cut inside the 3-minute rule, in the one format the rules allow.",
       "The result of the challenge is not announced as far as I know, so I am not reporting one.",
     ],
     failed: [

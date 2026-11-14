@@ -38,3 +38,27 @@
 
 - Every claim about your projects comes from local files and notes (READMEs, git logs, docs/AUDIT.md, VERIFICATION.md, strategy notes). I did not rerun the games, the Android app or the Kaggle arena today. Brote's emulator behavior, the web zero-error result and Kaggle numbers are as recorded in those notes.
 - Competition rules and prizes are not on the pages, so none needed checking.
+
+## Update 2026-11-13 (second pass)
+
+Fixed from the READY board:
+- Removed "14 side projects built" (no source). The home figure now says 9 projects written up, failures included.
+- Palette line no longer claims the colors come from how Natalia types while HER_RECORDING is null. It says sample rhythm until a recording is pasted in public/app.js.
+- Because, Therefore and Aquí Aprenderás now open with the Codex disclosure from their READMEs. Removed the "I call this" and "I rebuilt" claims that the README attributes to Codex.
+- Finding Mary: "three of us", "I audited" and "I had prototyped" reworded to what the repo records.
+- Paso del Niño: "submitted Oct 27" and "I submitted it myself" removed; period says deadline Oct 27.
+- Brote: dropped "signed v0.3.0"; failure section now says the v0.3.0 phone screens and the sync round trip were never run and there is no signed release APK.
+
+Signature interaction: TypeDNA on the home page (your typing rhythm drawn beside mine). Kept, not replaced.
+Lint and build pass, 14 static pages, / /work/ /cv/ /mercor/ /work/brote/ return 200 locally, no console errors.
+
+Exact deploy steps (nothing run):
+1. cd projects/nataliamw.dev && gh auth switch --user NataliaMw
+2. npm install && npm run lint && npm run build
+3. npx serve out, click /, /work/, /cv/, /mercor/
+4. git clone https://github.com/NataliaMw/NataliaMw.github.io.git /tmp/deploy-site && cd /tmp/deploy-site
+5. git rm -rf . && cp -R <path>/projects/nataliamw.dev/out/. . && touch .nojekyll
+6. git add -A && git commit -m "Portfolio refresh: case studies and CV" && git push
+7. Wait for the Pages build, then open https://nataliamw.github.io/work/ and /cv/
+8. gh auth switch --user Nmawyin
+Rollback: git revert HEAD in the deploy clone, push.
