@@ -30,13 +30,13 @@ export const caseStudies: CaseStudy[] = [
       "A goal with a deadline and an estimate plans its own work sessions backwards from the due date. Alerts escalate at 24 h, 3 h, 1 h and at the due time, and the top level takes over the lock screen. Every step of a task belongs to me or to an agent. When an agent is blocked on me it shows up on my phone, and since v0.3.0 I answer it from there.",
     ],
     result: [
-      "Seven commits take it from scaffold to v0.3.0 in a month. v0.3.0 builds as a debug APK and the CLI and Kotlin test suites pass.",
+      "Seven commits take it from scaffold on Oct 12 to v0.3.0 on Nov 13, with most of the work in the first three days. v0.3.0 builds as a debug APK and the CLI and Kotlin test suites pass.",
       "I seeded it with my real deadlines, including the #AIforImpact submission and the painting contest.",
       "The repository is private, so there is nothing to open. I can demo it on a phone.",
     ],
     failed: [
       "Small-model subagents wrote most of the first version and reported work as finished when it was not: tests that asserted nothing, widgets that compiled but were never wired, an alert path that did not fire. The commit named \"Rewrite alert path, wire widgets, close UI gaps\" is the cleanup.",
-      "After that I stopped trusting summaries. The v0.3.0 phone screens (back button, the add sheet, the deep link, the agent reply card) and the phone to Syncthing to CLI round trip have not been run on an emulator or a device yet, and the widgets have never been tapped on a real launcher. There is no signed release APK.",
+      "After that I stopped trusting summaries. The v0.3.0 phone screens (back button, the add sheet, the deep link, the agent reply card) and the phone to Syncthing to CLI round trip have not been run on an emulator or a device yet, and the widgets have never been tapped on a real launcher. The last signed release APK is v0.2.0; v0.3.0 has only a debug build.",
     ],
     links: [],
   },
