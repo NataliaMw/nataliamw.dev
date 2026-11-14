@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { SiteNav } from "@/components/SiteNav";
-import { caseStudies, findCaseStudy } from "@/content/caseStudies";
+import { Masthead } from "@/components/Masthead";
+import { StationTally } from "@/components/StationTally";
+import { assertCaseStudies, caseStudies, findCaseStudy, type Claim } from "@/content/caseStudies";
+
+assertCaseStudies();
 
 type StudyPageProps = {
   params: Promise<{ slug: string }>;
@@ -17,53 +22,143 @@ export async function generateMetadata({ params }: StudyPageProps): Promise<Meta
   const { slug } = await params;
   const study = findCaseStudy(slug);
   if (!study) return {};
-  return { title: `${study.title} | Natalia Mawyin`, description: study.line };
+  return { title: `${study.title}. Hoja Guayaquil`, description: study.line };
 }
 
-function Section({ heading, paragraphs }: { heading: string; paragraphs: string[] }) {
+const statusWord = { surveyed: "Surveyed", reported: "Reported", unsurveyed: "Unsurveyed" } as const;
+
+function ClaimRow({ claim }: { claim: Claim }) {
   return (
-    <section className="study-section">
-      <h2>{heading}</h2>
-      {paragraphs.map((paragraph) => (
-        <p key={paragraph}>{paragraph}</p>
-      ))}
-    </section>
+    <div className={`claim claim-${claim.status}`}>
+      <span className="hide">{statusWord[claim.status]} claim. </span>
+      {claim.status === "surveyed" && claim.evidence && (
+        <span className="claim-tag furniture">
+          Surveyed · source: <a href={claim.evidence.href}>{claim.evidence.label}</a>
+        </span>
+      )}
+      {claim.status === "unsurveyed" && <span className="claim-tag furniture">Unsurveyed</span>}
+      <p>{claim.text}</p>
+    </div>
   );
 }
 
-export default async function StudyPage({ params }: StudyPageProps) {
+export default async function StationPage({ params }: StudyPageProps) {
   const { slug } = await params;
   const study = findCaseStudy(slug);
   if (!study) notFound();
+  const index = caseStudies.findIndex((entry) => entry.slug === slug);
+  const number = String(index + 1).padStart(2, "0");
+  const previous = caseStudies[index - 1];
+  const next = caseStudies[index + 1];
 
   return (
-    <main className="page">
-      <SiteNav />
-      <p className="study-context">{study.context}</p>
-      <h1 className="page-title">{study.title}</h1>
-      <p className="lede">{study.line}</p>
-      <dl className="facts">
-        <div>
-          <dt>When</dt>
-          <dd>{study.period}</dd>
-        </div>
-        <div>
-          <dt>Stack</dt>
-          <dd>{study.stack.join(", ")}</dd>
-        </div>
-      </dl>
-      <Section heading="What I built" paragraphs={study.built} />
-      <Section heading="The result" paragraphs={study.result} />
-      <Section heading="What failed" paragraphs={study.failed} />
-      {study.links.length > 0 && (
-        <p className="study-links">
-          {study.links.map((link) => (
-            <a key={link.href} href={link.href} rel="noopener">
-              {link.label}
-            </a>
-          ))}
+    <div className="station-page">
+      <div className="ruler" aria-hidden="true" />
+      <Masthead current="stations" />
+      <header className="station-head">
+        <p className="number-large" aria-label={`Station ${number}`}>
+          {number}
         </p>
-      )}
-    </main>
+        <h1>{study.title}</h1>
+        <p className="line">{study.line}</p>
+        <dl className="facts">
+          <div>
+            <dt>Context</dt>
+            <dd>{study.context}</dd>
+          </div>
+          <div>
+            <dt>Period</dt>
+            <dd>{study.period}</dd>
+          </div>
+          <div>
+            <dt>Stack</dt>
+            <dd>{study.stack.join(", ")}</dd>
+          </div>
+        </dl>
+        <StationTally study={study} />
+      </header>
+
+      <main style={{ display: "contents" }}>
+        <section className="study-block" aria-labelledby="built">
+          <div className="section-head">
+            <span className="furniture">{number}.1</span>
+            <h2 id="built">What was built</h2>
+          </div>
+          <div className="claims">
+            {study.built.map((claim) => (
+              <ClaimRow key={claim.text} claim={claim} />
+            ))}
+          </div>
+        </section>
+
+        {study.plate && (
+          <figure className="plate breaks">
+            <Image src={study.plate.src} width={study.plate.width} height={study.plate.height} alt={study.plate.alt} sizes="(max-width: 959px) 100vw, 1000px" />
+            <figcaption className="furniture">{study.plate.caption}</figcaption>
+          </figure>
+        )}
+
+        <section className="study-block" aria-labelledby="result">
+          <div className="section-head">
+            <span className="furniture">{number}.2</span>
+            <h2 id="result">Result</h2>
+          </div>
+          <div className="claims">
+            {[...study.result, study.placing].map((claim) => (
+              <ClaimRow key={claim.text} claim={claim} />
+            ))}
+          </div>
+          <aside className="errata" aria-label="Errata">
+            {study.errata.map((claim, errIndex) => (
+              <div className="slip" key={claim.text}>
+                <span className="furniture">
+                  Errata {number}.{errIndex + 1}
+                  {claim.status === "surveyed" && claim.evidence ? " · surveyed" : ""}
+                </span>
+                {claim.text}
+                {claim.status === "surveyed" && claim.evidence && (
+                  <>
+                    {" "}
+                    <a href={claim.evidence.href}>{claim.evidence.label}</a>
+                  </>
+                )}
+              </div>
+            ))}
+          </aside>
+        </section>
+
+        {study.links.length > 0 && (
+          <p className="station-links furniture">
+            Evidence:{" "}
+            {study.links.map((link, linkIndex) => (
+              <span key={link.href}>
+                {linkIndex > 0 && " · "}
+                <a href={link.href} rel="noopener">
+                  {link.label}
+                </a>
+              </span>
+            ))}
+          </p>
+        )}
+
+        <nav className="station-nav furniture" aria-label="Neighbouring stations">
+          <span>
+            {previous && (
+              <Link href={`/work/${previous.slug}/`}>
+                ← {String(index).padStart(2, "0")} {previous.title}
+              </Link>
+            )}
+          </span>
+          <Link href="/">Back to the sheet</Link>
+          <span>
+            {next && (
+              <Link href={`/work/${next.slug}/`}>
+                {String(index + 2).padStart(2, "0")} {next.title} →
+              </Link>
+            )}
+          </span>
+        </nav>
+      </main>
+    </div>
   );
 }

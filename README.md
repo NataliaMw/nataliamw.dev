@@ -1,16 +1,19 @@
-# nataliamw.dev
+# Hoja Guayaquil
 
-Source of Natalia Mawyin's portfolio. Next.js static export.
+Natalia Mawyin's portfolio as a printed survey sheet. Next.js static export, Three.js for one authored relief view, no runtime requests to other origins.
 
-- `/` is the visual home with the live TypeDNA hero. It is plain HTML in `public/` (index.html, style.css, app.js, typedna.js, img/).
-- `/work/` and `/work/<slug>/` are case studies, rendered from `src/content/caseStudies.ts`.
-- `/cv/` is the CV, rendered from `src/content/cv.ts`, which follows `docs/NATALIA_MAWYIN_CV_ACT_2025/main.tex`.
-- `/mercor/` is the Mercor fellowship proposal page.
-
-```bash
+```
 npm install
-npm run lint
 npm run build
+npm test
+npx serve out
 ```
 
-`npm run build` writes the whole site to `out/`. Deploy steps are in PORTFOLIO-STATUS.md.
+- `npm run bake`: downloads the terrain tiles once and writes `public/terrain/heightmap-512.png`.
+- `npm run frames`: prerenders the six still frames in `public/terrain/` with the CPU port of the shader.
+- `npm run shoot`: screenshots every screen and state into `docs/review/`.
+- `npm run verify`: lint, build, tests.
+
+Direction, sources and licences: `docs/ART-DIRECTION.md`. Status and what still needs Natalia: `PORTFOLIO-STATUS.md`.
+
+Terrain: AWS Terrain Tiles; global SRTM and GMTED2010 data courtesy of the U.S. Geological Survey. Tide constituent speeds: NOAA CO-OPS harmonic constituent table. Fonts: Newsreader and IBM Plex Sans Condensed (renamed), SIL Open Font License 1.1, texts beside the files in `public/fonts`.

@@ -62,3 +62,30 @@ Exact deploy steps (nothing run):
 7. Wait for the Pages build, then open https://nataliamw.github.io/work/ and /cv/
 8. gh auth switch --user Nmawyin
 Rollback: git revert HEAD in the deploy clone, push.
+
+## Update 2026-11-14 (Hoja Guayaquil, branch hoja-guayaquil-2026-11, local only)
+
+The home page, case-study template, CV and typography were rebuilt from scratch as one printed survey sheet. Direction and sources: docs/ART-DIRECTION.md. Screenshots at 1440 and 390 px, every state, three lamp frames: docs/review/round-1/.
+
+What changed
+- Home is an oblique relief of a real 90 by 60 km block around Guayaquil, with nine pillar stations that link to the case studies. Move the pointer or drag to turn the lamp. The estuary waterline follows a five-constituent tide model at the visitor clock.
+- Removed: the TypeDNA hero and its files (HER_RECORDING was still null, so nothing survives), stat tiles, tile grid, pill buttons, Google Fonts, the old home page, and the two project images that were not real screens (Because Therefore, Aqui Aprenderas). Kept the Cold Case and AEGIS screenshots.
+- Every claim has a status: Surveyed (solid, linked source I opened), Reported (dashed, from repos and notes, not re-run), Unsurveyed (hatched, written [NATALIA: ...]). The build fails if that rule is broken. Counts today: 6 surveyed, 71 reported, 9 unsurveyed.
+- "What failed" is now Errata, a marginal note per station.
+- /cv/ is the sheet index, phone number still left out. Plain version: /?plain=1. JS-off and no-WebGL paths show the prerendered frame.
+- /mercor/ is unchanged static HTML and still loads Google Fonts. It is not part of the sheet.
+
+Verified here
+- npm run lint, npm run build and npm test pass (34 tests: bake determinism, tide values, CPU against GLSL parity in headless Chromium, claim schema, single red, contrast, fonts same-origin, WebGL off, JS off, reduced motion, 390 px overflow on all 12 routes, tab order).
+- Lighthouse mobile (simulated slow 4G, local server with gzip, software WebGL): performance 0.81 to 0.88, TBT 170 to 460 ms, CLS 0, LCP 3.3 s. The LCP target of 2.5 s is not met. The still frame is 120 KB on phones.
+
+Needs Natalia (every one is visible on the page as [NATALIA: ...])
+- The painting clause in the cartouche ("Pinta."), which painting or medium, and a scan for the plate. The plate is omitted.
+- Finding Mary role, Paso del Nino submission, Ouroboros video and submission, outcomes for Cold Case, Because Therefore, Aqui Aprenderas, AEGIS, Kaggriculture placement, Finding Mary jam result.
+- Tide amplitudes and phases are illustrative. Check against INOCAR before any level in metres is printed.
+- Read every case study once. They come from repos and notes, not from you.
+
+Not done
+- The few degrees of camera drift (camera is fixed).
+- Index-contour labels and the print stylesheet beyond a basic A4 rule set (not checked on paper).
+- Deploy. Nothing was pushed, published or deployed.

@@ -1,24 +1,25 @@
-import type { Metadata } from "next";
-import { Hanken_Grotesk, Martian_Mono, Unbounded } from "next/font/google";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
-const display = Unbounded({ variable: "--font-display", subsets: ["latin"], weight: ["600", "800"] });
-const text = Hanken_Grotesk({ variable: "--font-text", subsets: ["latin"] });
-const mono = Martian_Mono({ variable: "--font-mono", subsets: ["latin"] });
-
 export const metadata: Metadata = {
-  title: "Natalia Mawyin",
+  title: "Natalia Mawyin. Hoja Guayaquil",
   description:
-    "Case studies and CV of Natalia Mawyin Cabay, Tech Lead at Jelou AI. Agents, workflow engines, games and what failed along the way.",
+    "Survey sheet of Natalia Mawyin Cabay, engineer from Guayaquil: nine case studies as numbered stations, each claim marked surveyed, reported or unsurveyed.",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#F4EDED",
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${display.variable} ${text.variable} ${mono.variable}`}>
+    <html lang="en">
+      <head>
+        <link rel="preload" href="/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/furniture-regular-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+      </head>
       <body>{children}</body>
     </html>
   );
