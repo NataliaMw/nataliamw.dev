@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { azimuthFromPointer, frameWeights, nearestStationToLamp, normaliseAzimuth, stepAzimuth } from "@/terrain/lamp.mjs";
 import { tideLevel, tidePercent, waterlineMetres } from "@/terrain/tide.mjs";
@@ -19,12 +20,13 @@ type Relief = {
 };
 
 function compassWord(deg: number): string {
-  const names = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+  const names = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"];
   return names[Math.round(normaliseAzimuth(deg) / 45) % 8];
 }
 
 export function ReliefEnhancer() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const router = useRouter();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -56,7 +58,7 @@ export function ReliefEnhancer() {
     let waterline = waterlineMetres(0);
 
     const highlightStation = (azimuth: number) => {
-      const lit = nearestStationToLamp(azimuth);
+      const lit = nearestStationToLamp(azimuth, narrow.matches ? "tall" : "wide");
       stationItems.forEach((item, index) => {
         item.dataset.lit = index === lit ? "true" : "false";
       });
@@ -65,7 +67,8 @@ export function ReliefEnhancer() {
 
     const applyLamp = () => {
       lampReadouts.forEach((node) => {
-        node.textContent = `${compassWord(current)} ${Math.round(current)}°`;
+        node.textContent = compassWord(current);
+        node.dataset.deg = String(Math.round(current));
       });
       highlightStation(current);
       if (relief) {
@@ -156,6 +159,37 @@ export function ReliefEnhancer() {
       }
     };
 
+    const stage = figure.querySelector<HTMLElement>(".relief-stage");
+    const settleStage = () => {
+      if (stage) stage.style.transform = "";
+    };
+    let leaving = false;
+    const onStationClick = (event: MouseEvent) => {
+      const link = (event.target as HTMLElement).closest<HTMLAnchorElement>(".stations a");
+      if (!link || !stage || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      event.preventDefault();
+      if (leaving) return;
+      leaving = true;
+      const href = link.getAttribute("href") ?? "/";
+      if (reducedMotion) {
+        router.push(href);
+        return;
+      }
+      const box = figure.getBoundingClientRect();
+      const anchor = link.closest("li");
+      const left = anchor ? Number.parseFloat(getComputedStyle(anchor).left) : box.width / 2;
+      const top = anchor ? Number.parseFloat(getComputedStyle(anchor).top) : box.height / 2;
+      const scale = narrow.matches ? 2.2 : 2.4;
+      stage.style.transition = "transform 640ms cubic-bezier(0.5, 0, 0.2, 1)";
+      stage.style.transform = `translate(${box.width / 2 - left * scale}px, ${box.height / 2 - top * scale}px) scale(${scale})`;
+      window.setTimeout(() => router.push(href), 560);
+    };
+    const onPageShow = () => {
+      leaving = false;
+      settleStage();
+    };
+    figure.addEventListener("click", onStationClick);
+    window.addEventListener("pageshow", onPageShow);
     figure.addEventListener("pointermove", onPointer);
     figure.addEventListener("pointerdown", onPointer);
     figure.addEventListener("keydown", onKey);
@@ -264,12 +298,14 @@ export function ReliefEnhancer() {
       cancelAnimationFrame(raf);
       observer.disconnect();
       resizeObserver.disconnect();
+      figure.removeEventListener("click", onStationClick);
+      window.removeEventListener("pageshow", onPageShow);
       figure.removeEventListener("pointermove", onPointer);
       figure.removeEventListener("pointerdown", onPointer);
       figure.removeEventListener("keydown", onKey);
       relief?.dispose();
     };
-  }, []);
+  }, [router]);
 
   return <canvas ref={canvasRef} aria-hidden="true" />;
 }

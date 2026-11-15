@@ -11,7 +11,9 @@
     "frames": "node scripts/prerender-frames.mjs",
     "test": "node --test tests/*.test.mjs",
     "verify": "npm run lint && npm run build && npm test",
-    "shoot": "node scripts/shoot.mjs"
+    "shoot": "node scripts/shoot.mjs",
+    "gaps": "node --experimental-strip-types scripts/gaps.mjs",
+    "plates": "node scripts/make-plates.mjs"
   },
   "dependencies": {
     "framer-motion": "^12.38.0",

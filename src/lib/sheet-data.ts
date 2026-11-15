@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { decodeGray16 } from "@/terrain/png16.mjs";
 import { REGION, lonToDms } from "@/terrain/region.mjs";
-import { PILLAR, STATION_SITES, TRIANGULATION } from "@/terrain/stations.mjs";
+import { PILLAR, STATION_SITES_BY_VIEW, TRIANGULATION } from "@/terrain/stations.mjs";
 import { heightsFromSamples } from "@/terrain/shading.mjs";
 import { cameraFor, projectToFrame, uvToWorld } from "@/terrain/view.mjs";
 
@@ -34,10 +34,16 @@ export async function loadSheetData(): Promise<SheetData> {
     const j = Math.min(n - 1, Math.floor(v * n));
     return Math.max(heights[j * n + i], 2.2);
   };
-  const stations = STATION_SITES.map((site) => {
+  const pillarTop = PILLAR.profile[PILLAR.profile.length - 1][1];
+  const stationPoint = (viewName: "wide" | "tall", index: number) => {
+    const site = STATION_SITES_BY_VIEW[viewName][index];
     const base = uvToWorld(site.u, site.v, groundAt(site.u, site.v));
-    return { slug: site.slug, points: toPoints([base[0], base[1] + PILLAR.profile[PILLAR.profile.length - 1][1], base[2]]) };
-  });
+    return projectToFrame(cameraFor(viewName), [base[0], base[1] + pillarTop, base[2]]);
+  };
+  const stations = STATION_SITES_BY_VIEW.wide.map((site, index) => ({
+    slug: site.slug,
+    points: { wide: stationPoint("wide", index), tall: stationPoint("tall", index) },
+  }));
   const tri = uvToWorld(TRIANGULATION.u, TRIANGULATION.v, groundAt(TRIANGULATION.u, TRIANGULATION.v));
   const km = 20;
   const frontWidth = (name: "wide" | "tall") => {

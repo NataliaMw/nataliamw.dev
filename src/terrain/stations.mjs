@@ -1,14 +1,35 @@
-export const STATION_SITES = [
-  { slug: "brote", u: 0.2, v: 0.2 },
-  { slug: "finding-mary", u: 0.36, v: 0.401 },
-  { slug: "cold-case", u: 0.157, v: 0.597 },
-  { slug: "because-therefore", u: 0.257, v: 0.899 },
-  { slug: "aqui-aprenderas", u: 0.47, v: 0.206 },
-  { slug: "paso-del-nino", u: 0.601, v: 0.501 },
-  { slug: "band-of-agents", u: 0.751, v: 0.2 },
-  { slug: "kaggriculture", u: 0.792, v: 0.64 },
-  { slug: "aegis", u: 0.521, v: 0.749 },
+const WIDE_SITES = [
+  { slug: "brote", u: 0.128, v: 0.164 },
+  { slug: "finding-mary", u: 0.296, v: 0.344 },
+  { slug: "cold-case", u: 0.136, v: 0.536 },
+  { slug: "because-therefore", u: 0.332, v: 0.592 },
+  { slug: "aqui-aprenderas", u: 0.436, v: 0.128 },
+  { slug: "paso-del-nino", u: 0.516, v: 0.428 },
+  { slug: "band-of-agents", u: 0.708, v: 0.104 },
+  { slug: "kaggriculture", u: 0.796, v: 0.428 },
+  { slug: "aegis", u: 0.58, v: 0.74 },
 ];
+
+const TALL_SITES = [
+  { slug: "brote", u: 0.236, v: 0.04 },
+  { slug: "finding-mary", u: 0.488, v: 0.124 },
+  { slug: "cold-case", u: 0.24, v: 0.444 },
+  { slug: "because-therefore", u: 0.28, v: 0.924 },
+  { slug: "aqui-aprenderas", u: 0.432, v: 0.02 },
+  { slug: "paso-del-nino", u: 0.512, v: 0.508 },
+  { slug: "band-of-agents", u: 0.652, v: 0.28 },
+  { slug: "kaggriculture", u: 0.704, v: 0.64 },
+  { slug: "aegis", u: 0.512, v: 0.804 },
+];
+
+export const STATION_SITES_BY_VIEW = { wide: WIDE_SITES, tall: TALL_SITES };
+
+export function sitesFor(viewName) {
+  return STATION_SITES_BY_VIEW[viewName];
+}
+
+export const STATION_SITES = WIDE_SITES;
+
 
 export const TRIANGULATION = { name: "Cerro Santa Ana", u: 0.644, v: 0.411 };
 

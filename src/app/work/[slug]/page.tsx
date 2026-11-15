@@ -3,8 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Masthead } from "@/components/Masthead";
-import { StationTally } from "@/components/StationTally";
-import { assertCaseStudies, caseStudies, findCaseStudy, type Claim } from "@/content/caseStudies";
+import { StationInset } from "@/components/StationInset";
+import { assertCaseStudies, caseStudies, findCaseStudy, publicClaimText, type Claim } from "@/content/caseStudies";
 
 assertCaseStudies();
 
@@ -37,7 +37,7 @@ function ClaimRow({ claim }: { claim: Claim }) {
         </span>
       )}
       {claim.status === "unsurveyed" && <span className="claim-tag furniture">Unsurveyed</span>}
-      <p>{claim.text}</p>
+      <p>{publicClaimText(claim)}</p>
     </div>
   );
 }
@@ -56,32 +56,19 @@ export default async function StationPage({ params }: StudyPageProps) {
       <div className="ruler" aria-hidden="true" />
       <Masthead current="stations" />
       <header className="station-head">
-        <p className="number-large" aria-label={`Station ${number}`}>
-          {number}
-        </p>
-        <h1>{study.title}</h1>
-        <p className="line">{study.line}</p>
-        <dl className="facts">
-          <div>
-            <dt>Context</dt>
-            <dd>{study.context}</dd>
-          </div>
-          <div>
-            <dt>Period</dt>
-            <dd>{study.period}</dd>
-          </div>
-          <div>
-            <dt>Stack</dt>
-            <dd>{study.stack.join(", ")}</dd>
-          </div>
-        </dl>
-        <StationTally study={study} />
+        <div className="station-title">
+          <p className="number-large" aria-label={`Station ${number}`}>
+            {number}
+          </p>
+          <h1>{study.title}</h1>
+          <p className="line">{study.line}</p>
+        </div>
+        <StationInset slug={study.slug} number={number} caption={`Station ${number} on the sheet`} />
       </header>
 
       <main style={{ display: "contents" }}>
         <section className="study-block" aria-labelledby="built">
           <div className="section-head">
-            <span className="furniture">{number}.1</span>
             <h2 id="built">What was built</h2>
           </div>
           <div className="claims">
@@ -89,18 +76,34 @@ export default async function StationPage({ params }: StudyPageProps) {
               <ClaimRow key={claim.text} claim={claim} />
             ))}
           </div>
+        <dl className="facts">
+                <div>
+                  <dt>Context</dt>
+                  <dd>{study.context}</dd>
+                </div>
+                <div>
+                  <dt>Period</dt>
+                  <dd>{study.period}</dd>
+                </div>
+                <div>
+                  <dt>Stack</dt>
+                  <dd>{study.stack.join(", ")}</dd>
+                </div>
+              </dl>
+
         </section>
 
         {study.plate && (
-          <figure className="plate breaks">
-            <Image src={study.plate.src} width={study.plate.width} height={study.plate.height} alt={study.plate.alt} sizes="(max-width: 959px) 100vw, 1000px" />
-            <figcaption className="furniture">{study.plate.caption}</figcaption>
+          <figure className="plate">
+            <Image src={study.plate.src} width={study.plate.width} height={study.plate.height} alt={study.plate.alt} sizes="(max-width: 959px) 100vw, 880px" />
+            <figcaption className="furniture">
+              {study.plate.caption} Printed in two inks. <a href={study.plate.original}>Unaltered screenshot</a>.
+            </figcaption>
           </figure>
         )}
 
         <section className="study-block" aria-labelledby="result">
           <div className="section-head">
-            <span className="furniture">{number}.2</span>
             <h2 id="result">Result</h2>
           </div>
           <div className="claims">
@@ -115,7 +118,7 @@ export default async function StationPage({ params }: StudyPageProps) {
                   Errata {number}.{errIndex + 1}
                   {claim.status === "surveyed" && claim.evidence ? " · surveyed" : ""}
                 </span>
-                {claim.text}
+                {publicClaimText(claim)}
                 {claim.status === "surveyed" && claim.evidence && (
                   <>
                     {" "}

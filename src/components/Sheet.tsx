@@ -33,48 +33,55 @@ export async function Sheet() {
             aria-label="Survey sheet of the Guayaquil region with nine numbered stations. Move the pointer or press the arrow keys to move the lamp."
             data-mode="image"
           >
-            <picture>
-              <source media="(max-width: 719px)" srcSet="/terrain/frame-tall-nw.jpg" width={860} height={593} />
-              <img src="/terrain/frame-wide-nw.jpg" width={1600} height={842} alt="" fetchPriority="high" decoding="async" />
-            </picture>
-            <ReliefEnhancer />
-            <ol className="stations" aria-label="Survey stations">
-              {caseStudies.map((study, index) => {
-                const point = data.stations[index].points;
-                const style = {
-                  "--xw": pct(point.wide.x),
-                  "--yw": pct(point.wide.y),
-                  "--xt": pct(point.tall.x),
-                  "--yt": pct(point.tall.y),
-                } as CSSProperties;
-                return (
-                  <li key={study.slug} style={style} data-open={stationNeedsRing(study)} data-lit="false">
-                    <Link href={`/work/${study.slug}/`} prefetch={false} aria-label={`Station ${pad(index + 1)}: ${study.title}`}>
-                      <span className="mark">{pad(index + 1)}</span>
-                      <span className="name">{study.title}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ol>
-            <div className="scalebar furniture" style={{ "--sbw-wide": (data.scaleBar.wide * 100).toFixed(2), "--sbw-tall": (data.scaleBar.tall * 100).toFixed(2) } as CSSProperties}>
-              <div className="bar" />
-              <span>0 to {data.scaleBar.km} km, front edge</span>
-            </div>
-            <div className="triangulation" style={triStyle} aria-hidden="true">
-              <i />
-              <span className="furniture">Guayaquil</span>
+            <div className="relief-stage">
+              <picture>
+                <source media="(max-width: 719px)" srcSet="/terrain/frame-tall-nw.jpg" width={860} height={956} />
+                <img src="/terrain/frame-wide-nw.jpg" width={1600} height={1067} alt="" fetchPriority="high" decoding="async" />
+              </picture>
+              <ReliefEnhancer />
+              <ol className="stations" aria-label="Survey stations">
+                {caseStudies.map((study, index) => {
+                  const point = data.stations[index].points;
+                  const style = {
+                    "--xw": pct(point.wide.x),
+                    "--yw": pct(point.wide.y),
+                    "--xt": pct(point.tall.x),
+                    "--yt": pct(point.tall.y),
+                  } as CSSProperties;
+                  return (
+                    <li
+                      key={study.slug}
+                      style={style}
+                      data-open={stationNeedsRing(study)}
+                      data-lit="false"
+                      data-flip-tall={point.tall.x > 0.62}
+                    >
+                      <Link href={`/work/${study.slug}/`} prefetch={false} aria-label={`Station ${pad(index + 1)}: ${study.title}`}>
+                        <span className="mark">{pad(index + 1)}</span>
+                        <span className="name">{study.title}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ol>
+              <div className="scalebar furniture" style={{ "--sbw-wide": (data.scaleBar.wide * 100).toFixed(2), "--sbw-tall": (data.scaleBar.tall * 100).toFixed(2) } as CSSProperties}>
+                <div className="bar" />
+                <span>0 to {data.scaleBar.km} km, front edge</span>
+              </div>
+              <div className="triangulation" style={triStyle} aria-hidden="true">
+                <i />
+                <span className="furniture">Guayaquil</span>
+                <svg className="pencil" viewBox="0 0 64 64" width="64" height="64" focusable="false">
+                  <path d="M33 9c13-2 25 8 23 22-2 13-13 22-27 20C15 49 7 37 10 25c2-9 10-14 20-15 7-1 14 1 19 6" />
+                  <path d="M12 41c-4 5-7 8-9 12" />
+                </svg>
+                <span className="aqui">aquí</span>
+              </div>
             </div>
           </figure>
           <div className="cartouche">
-            <h1 id="sheet-title">
-              Natalia Mawyin. Ingeniera. <span className="gap">Pinta.</span> Guayaquil.
-            </h1>
+            <h1 id="sheet-title">Natalia Mawyin. Ingeniera. Pinta. Guayaquil.</h1>
             <p className="sub furniture">Survey sheet · nine stations · relief 3×</p>
-            <p className="gapnote">
-              [NATALIA: confirm the wording &quot;Pinta.&quot; and which painting or medium, if any, belongs here. A plate beside this title
-              stays out until you provide a scan and say which painting.]
-            </p>
           </div>
         </div>
       </section>
@@ -89,7 +96,7 @@ export async function Sheet() {
             </li>
             <li className="key">
               <span className="ring-sample" aria-hidden="true" />
-              <span>Hatched ring: outcome of the entry not yet surveyed.</span>
+              <span>Hatched ring: the outcome of the entry is not on record.</span>
             </li>
             <li className="key">
               <span aria-hidden="true">▲</span>
@@ -110,15 +117,15 @@ export async function Sheet() {
             </li>
             <li className="key">
               <span className="line-sample line-unsurveyed" aria-hidden="true" />
-              <span>Unsurveyed: a gap, written in the open ({totals.unsurveyed}). Failures are counted as survey data.</span>
+              <span>Unsurveyed: not on record ({totals.unsurveyed}). Failures are counted as survey data.</span>
             </li>
           </ul>
         </section>
         <section>
           <h2 className="furniture">Relief and water</h2>
-          <p>Terrain exaggerated 3×. Contours every 20 m, index lines every 100 m. The lamp starts at the upper left; drag or move the pointer to turn it, arrow keys step it.</p>
+          <p>Terrain exaggerated 3×. Contours every 20 m, index lines every 100 m. Drag across the sheet to move the lamp, or use the arrow keys.</p>
           <p>
-            Lamp: <b data-lamp-readout>NW 315°</b>
+            Light from the <b data-lamp-readout>north-west</b>.
           </p>
           <p>The water level is an illustrative harmonic model, not a tide table.</p>
           <p className="tide-numeral" data-tide-level>

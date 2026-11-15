@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Masthead } from "@/components/Masthead";
-import { StationTally } from "@/components/StationTally";
 import { assertCaseStudies, caseStudies } from "@/content/caseStudies";
 
 assertCaseStudies();
@@ -17,9 +16,8 @@ export default function Stations() {
       <div className="ruler" aria-hidden="true" />
       <Masthead current="stations" />
       <header className="station-head">
-        <p className="furniture">Index of stations</p>
-        <h1>Nine stations, failures included</h1>
-        <p className="line">Each entry says what was built, what came out of it, and what went wrong. A gap is written down as a gap.</p>
+        <h1>Nine stations</h1>
+        <p className="line">Each entry says what was built, what came out of it, and what went wrong.</p>
       </header>
       <main className="index-body">
         <ol className="station-list" style={{ maxWidth: "none" }}>
@@ -34,7 +32,6 @@ export default function Stations() {
                 <p className="furniture">
                   {study.context} · {study.period}
                 </p>
-                <StationTally study={study} />
               </div>
             </li>
           ))}

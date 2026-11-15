@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Masthead } from "@/components/Masthead";
 import { Sheet } from "@/components/Sheet";
-import { StationTally } from "@/components/StationTally";
 import { assertCaseStudies, caseStudies } from "@/content/caseStudies";
 
 assertCaseStudies();
@@ -16,8 +15,7 @@ export default function Home() {
         <div className="body-column">
           <section aria-labelledby="stations-heading">
             <div className="section-head">
-              <span className="furniture">Index of stations</span>
-              <h2 id="stations-heading">Nine case studies, failures included</h2>
+              <h2 id="stations-heading">Nine stations, nine case studies</h2>
             </div>
             <ol className="station-list">
               {caseStudies.map((study, index) => (
@@ -28,8 +26,9 @@ export default function Home() {
                       <Link href={`/work/${study.slug}/`} prefetch={false}>{study.title}</Link>
                     </h3>
                     <p>{study.line}</p>
-                    <p className="furniture">{study.context}</p>
-                    <StationTally study={study} />
+                    <p className="furniture">
+                      {study.context} · {study.period}
+                    </p>
                   </div>
                 </li>
               ))}
@@ -37,7 +36,6 @@ export default function Home() {
           </section>
           <section aria-labelledby="method-heading" style={{ marginTop: 48 }}>
             <div className="section-head">
-              <span className="furniture">Note on the sheet</span>
               <h2 id="method-heading">How the sheet is drawn</h2>
             </div>
             <div className="method">

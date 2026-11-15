@@ -1,6 +1,6 @@
 import { REGION } from "./region.mjs";
 import { PALETTE, hexToRgb01, mixRgb } from "./palette.mjs";
-import { PILLAR, STATION_SITES, pillarGeometry } from "./stations.mjs";
+import { PILLAR, pillarGeometry, sitesFor } from "./stations.mjs";
 import {
   bilinear,
   createNoise,
@@ -121,7 +121,7 @@ export function renderFrame({ samples, azimuthDeg, waterline, viewName, width, s
   }
 
   const pillar = pillarGeometry();
-  STATION_SITES.forEach((site, index) => {
+  sitesFor(viewName).forEach((site, index) => {
     const baseHeight = Math.max(bilinear(ctx.heights, 1, 0, ctx.n, site.u, site.v), ctx.waterline);
     const base = uvToWorld(site.u, site.v, baseHeight);
     const lifted = highlight === index;

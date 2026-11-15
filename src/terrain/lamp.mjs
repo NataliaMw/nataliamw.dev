@@ -1,4 +1,4 @@
-import { STATION_SITES } from "./stations.mjs";
+import { sitesFor } from "./stations.mjs";
 
 export function normaliseAzimuth(deg) {
   return ((deg % 360) + 360) % 360;
@@ -29,11 +29,11 @@ export function frameWeights(azimuthDeg) {
   return weights;
 }
 
-export function nearestStationToLamp(azimuthDeg) {
+export function nearestStationToLamp(azimuthDeg, viewName = "wide") {
   const az = (azimuthDeg * Math.PI) / 180;
   let best = 0;
   let bestScore = -Infinity;
-  STATION_SITES.forEach((site, index) => {
+  sitesFor(viewName).forEach((site, index) => {
     const x = (site.u - 0.5) * 90;
     const z = (site.v - 0.5) * 60;
     const score = x * Math.sin(az) - z * Math.cos(az);

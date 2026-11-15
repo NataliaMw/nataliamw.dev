@@ -24,7 +24,7 @@ async function settledLamp(page) {
   let same = 0;
   for (let i = 0; i < 60 && same < 3; i += 1) {
     await page.waitForTimeout(350);
-    const now = await page.locator("[data-lamp-readout]").first().innerText();
+    const now = await page.locator("[data-lamp-readout]").first().getAttribute("data-deg");
     same = now === last ? same + 1 : 0;
     last = now;
   }
@@ -105,7 +105,7 @@ test("site export", { skip: !existsSync(out) && "run npm run build first" }, asy
       const page = await context.newPage();
       await page.goto(`${server.origin}/`);
       await page.waitForFunction(() => document.querySelector(".relief")?.dataset.mode === "webgl", null, { timeout: 30000 });
-      const before = await page.locator("[data-lamp-readout]").first().innerText();
+      const before = await page.locator("[data-lamp-readout]").first().getAttribute("data-deg");
       const box = await page.locator(".relief").boundingBox();
       await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.9);
       const turned = await settledLamp(page);

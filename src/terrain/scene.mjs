@@ -21,7 +21,7 @@ import {
 import { HEIGHT_GLSL, PALETTE_GLSL, RELIEF_GLSL, TERRAIN_GLSL } from "./glsl.mjs";
 import { PALETTE } from "./palette.mjs";
 import { REGION } from "./region.mjs";
-import { PILLAR, STATION_SITES, pillarGeometry } from "./stations.mjs";
+import { PILLAR, pillarGeometry, sitesFor } from "./stations.mjs";
 import { SHADING, createNoise, heightsFromSamples, lampVector, sobelSlopes } from "./shading.mjs";
 import { cameraFor, multiply, projectionMatrix, uvToWorld, viewMatrix } from "./view.mjs";
 
@@ -172,7 +172,7 @@ export function createRelief({ canvas, viewName, azimuthDeg, waterline, samples,
   scene.add(terrain);
 
   const pillarData = pillarGeometry();
-  const pillars = STATION_SITES.map((site) => {
+  const pillars = sitesFor(viewName).map(() => {
     const geometry = new BufferGeometry();
     geometry.setAttribute("position", new Float32BufferAttribute(pillarData.positions, 3));
     geometry.setAttribute("normal", new Float32BufferAttribute(pillarData.normals, 3));
@@ -183,15 +183,21 @@ export function createRelief({ canvas, viewName, azimuthDeg, waterline, samples,
       fragmentShader: PILLAR_FRAGMENT,
     });
     const mesh = new Mesh(geometry, material);
-    const n = REGION.gridSize;
-    const px = Math.min(n - 1, Math.max(0, Math.floor(site.u * n)));
-    const py = Math.min(n - 1, Math.max(0, Math.floor(site.v * n)));
-    const base = uvToWorld(site.u, site.v, Math.max(textures.heights[py * n + px], waterline));
-    mesh.position.set(base[0], base[1], base[2]);
     mesh.frustumCulled = false;
     scene.add(mesh);
     return mesh;
   });
+
+  function placePillars(name) {
+    const n = REGION.gridSize;
+    sitesFor(name).forEach((site, index) => {
+      const px = Math.min(n - 1, Math.max(0, Math.floor(site.u * n)));
+      const py = Math.min(n - 1, Math.max(0, Math.floor(site.v * n)));
+      const base = uvToWorld(site.u, site.v, Math.max(textures.heights[py * n + px], uniforms.uWaterline.value));
+      pillars[index].position.set(base[0], base[1], base[2]);
+    });
+  }
+  placePillars(viewName);
 
   function applyCamera() {
     threeCamera.matrixWorldInverse.fromArray(viewMatrix(camera));
@@ -217,6 +223,7 @@ export function createRelief({ canvas, viewName, azimuthDeg, waterline, samples,
     setView(name) {
       camera = cameraFor(name);
       applyCamera();
+      placePillars(name);
     },
     resize(width, height) {
       renderer.setPixelRatio(pixelRatioCap);

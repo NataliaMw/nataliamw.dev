@@ -1,8 +1,8 @@
 import { REGION } from "./region.mjs";
 
 export const VIEWS = {
-  wide: { aspect: 1.9, elevationDeg: 47, vfovDeg: 23, targetZ: 5, targetY: 0.6, fit: 1.0, depthSpread: 36 },
-  tall: { aspect: 1.45, elevationDeg: 58, vfovDeg: 23, targetZ: 1.0, targetY: 0.6, fit: 1.05, depthSpread: 36 },
+  wide: { aspect: 1.5, elevationDeg: 57, vfovDeg: 23, targetZ: 1, targetY: 0.6, fit: 0.86, depthSpread: 36 },
+  tall: { aspect: 0.9, elevationDeg: 68, vfovDeg: 23, targetZ: 0, targetY: 0.6, fit: 0.62, depthSpread: 36 },
 };
 
 export function cameraFor(name) {

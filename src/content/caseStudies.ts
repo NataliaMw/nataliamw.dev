@@ -9,6 +9,7 @@ export type Claim = {
   text: string;
   status: ClaimStatus;
   evidence?: CaseStudyLink;
+  publicText?: string;
 };
 
 export type CaseStudy = {
@@ -23,7 +24,7 @@ export type CaseStudy = {
   placing: Claim;
   errata: Claim[];
   links: CaseStudyLink[];
-  plate?: { src: string; width: number; height: number; alt: string; caption: string };
+  plate?: { src: string; original: string; width: number; height: number; alt: string; caption: string };
 };
 
 const repo = (name: string): CaseStudyLink => ({
@@ -33,7 +34,7 @@ const repo = (name: string): CaseStudyLink => ({
 
 const reported = (text: string): Claim => ({ text, status: "reported" });
 const surveyed = (text: string, evidence: CaseStudyLink): Claim => ({ text, status: "surveyed", evidence });
-const unsurveyed = (text: string): Claim => ({ text, status: "unsurveyed" });
+const unsurveyed = (text: string, publicText: string): Claim => ({ text, status: "unsurveyed", publicText });
 
 export const caseStudies: CaseStudy[] = [
   {
@@ -64,10 +65,10 @@ export const caseStudies: CaseStudy[] = [
     placing: reported("Not entered anywhere. There is no placing to report."),
     errata: [
       reported(
-        "Small-model subagents wrote most of the first version and reported work as finished when it was not: tests that asserted nothing, widgets that compiled but were never wired, an alert path that did not fire. The commit named \"Rewrite alert path, wire widgets, close UI gaps\" is the cleanup.",
+        "Small-model subagents wrote most of the first version and kept reporting it finished. Tests asserted nothing. Widgets compiled and were never wired. The alert path never fired. The commit named \"Rewrite alert path, wire widgets, close UI gaps\" is the cleanup.",
       ),
       reported(
-        "After that I stopped trusting summaries. The v0.3.0 phone screens (back button, the add sheet, the deep link, the agent reply card) and the phone to Syncthing to CLI round trip have not been run on an emulator or a device yet, and the widgets have never been tapped on a real launcher. The last signed release APK is v0.2.0; v0.3.0 has only a debug build.",
+        "Since then I read the code and not the summaries. What still has not happened: the v0.3.0 phone screens (back button, the add sheet, the deep link, the agent reply card) and the phone to Syncthing to CLI round trip have not been run on an emulator or a device yet, and the widgets have never been tapped on a real launcher. The last signed release APK is v0.2.0; v0.3.0 has only a debug build.",
       ),
     ],
     links: [],
@@ -83,7 +84,7 @@ export const caseStudies: CaseStudy[] = [
       reported(
         "The README says three people, one engine, a playable demo. We use Godot 4.7.2 without C#, because Godot 4 cannot export C# to the web. The repository has more than 130 commits and a plan that says who owns which module.",
       ),
-      unsurveyed("My own role in the team: [NATALIA: state your role in Finding Mary]."),
+      unsurveyed("My own role in the team: [NATALIA: state your role in Finding Mary].", "The author's own role in the team is not on record."),
       reported(
         "Before anything new went in, the game was audited as a first-time player: headless tests, two full web playthroughs in Chromium, a pass each in Firefox and WebKit, and a full Android playthrough on an emulator. The audit is in docs/AUDIT.md with every bug numbered.",
       ),
@@ -97,7 +98,10 @@ export const caseStudies: CaseStudy[] = [
         "The web build ran with zero console errors. On the Android emulator it went from title to credits without a crash and launched in 3.5 seconds.",
       ),
     ],
-    placing: unsurveyed("Jam result: [NATALIA: the jam is in incubation until December; add the result when it exists]."),
+    placing: unsurveyed(
+      "Jam result: [NATALIA: the jam is in incubation until December; add the result when it exists].",
+      "Jam result: the jam is in incubation until December, so there is nothing to report yet.",
+    ),
     errata: [
       reported(
         "The first audit found two blockers: finishing the game froze the credits screen, and replaying from the title kept every flag, so the second run opened half solved. Both were fixed in #42.",
@@ -130,27 +134,28 @@ export const caseStudies: CaseStudy[] = [
         "Every model verdict has a confidence score. Under 0.6 the screen says the referee is unsure, the teacher decides, and no points move. If the model times out or returns invalid JSON the server falls back to a deterministic offline path.",
       ),
       reported("The server is one file with no dependencies. Run node server.js and open localhost:3000."),
-      reported("The repository README credits Codex with writing most of the code in one session. I am not claiming the code as hand-written."),
+      reported("Codex wrote most of the code in one session, and the README says so. It is not hand-written."),
     ],
     result: [
       reported("It is fully playable with no API key, using the bundled Riverside 1987 case, a solo quick-match mode and a teacher dashboard."),
       surveyed("The repository is public under the MIT licence. Its first commit is dated Jul 20, 2026, and it has three commits.", repo("cold-case")),
     ],
-    placing: unsurveyed("Outcome at OpenAI Build Week: [NATALIA: placing or submission status, if any]."),
+    placing: unsurveyed("Outcome at OpenAI Build Week: [NATALIA: placing or submission status, if any].", "Outcome at OpenAI Build Week: no placing and no submission receipt on record."),
     errata: [
       reported(
-        "I chose short polling every 1.5 seconds over websockets so it would survive a school network, and kept rooms in memory. That is fine for a demo and wrong for many classrooms on one server.",
+        "Short polling every 1.5 seconds instead of websockets, with rooms held in memory. Chosen so it survives a school network. Fine for a demo, wrong for many classrooms on one server.",
       ),
       reported(
-        "The repository has no record of a real classroom session. The claim that teachers get useful per-student citation data is a design claim, not a measured one.",
+        "No classroom ever used it, as far as the repository records. \"Teachers get useful per-student citation data\" is a design claim and nothing more.",
       ),
       reported(
-        "The idea took three research passes to land. Oral exams and keystroke capture already had products behind them, and detectors are the opposite of what I wanted, which is why the game is about live reasoning between students.",
+        "Three research passes to find an idea that was not already a product. Oral exams and keystroke capture were taken, and detectors are the opposite of what I wanted, so the game is about live reasoning between students.",
       ),
     ],
     links: [repo("cold-case")],
     plate: {
-      src: "/img/cold-case.jpg",
+      src: "/img/cold-case-plate.jpg",
+      original: "/img/original/cold-case.jpg",
       width: 1400,
       height: 875,
       alt: "Cold Case game screen: the Riverside Mill Fire, 1987 case with a private archive of two documents and a form to submit a cited timeline entry.",
@@ -166,7 +171,7 @@ export const caseStudies: CaseStudy[] = [
     stack: ["Node.js", "Vanilla JavaScript", "OpenAI API (optional)"],
     built: [
       reported(
-        "Built with Codex in one session; its README says so. I am not claiming the code as hand-written. Players see scrambled cards from a real event, race to put the true because-therefore chain in order, and must leave out the trap card: a related fact that feels causal but is not.",
+        "Codex again, one session, and the README says so. Players see scrambled cards from a real event, race to put the true because-therefore chain in order, and must leave out the trap card: a related fact that feels causal but is not.",
       ),
       reported(
         "Three rounds ship built in: the 1919 Boston Molasses Flood, the 1940 Tacoma Narrows Bridge collapse and the 1814 London Beer Flood. There are multiplayer rooms, a solo quick play with bots and reveal animations. With an API key a player can ask for a custom topic.",
@@ -178,13 +183,13 @@ export const caseStudies: CaseStudy[] = [
       surveyed("The repository is public under the MIT licence, created Jul 20, 2026, with three commits through Jul 21.", repo("because-therefore")),
       reported("A Devpost write-up is drafted in the repo."),
     ],
-    placing: unsurveyed("Outcome at OpenAI Build Week: [NATALIA: was it submitted, and did it place]."),
+    placing: unsurveyed("Outcome at OpenAI Build Week: [NATALIA: was it submitted, and did it place].", "Whether it was submitted, and whether it placed, is nowhere in the repo or the notes."),
     errata: [
       reported(
         "On Jul 21 I made round generation fully playable offline: a custom topic without a key loads a built-in round and says it is in offline mode, so a demo never shows a key error.",
       ),
       reported(
-        "Only three rounds are hand-written. Anything else depends on the model writing a chain that is actually true, and I have not audited generated rounds for factual errors.",
+        "Three rounds are hand-written. Past those, a custom topic depends on the model writing a chain that is true, and no generated round has been fact-checked.",
       ),
     ],
     links: [repo("because-therefore")],
@@ -198,7 +203,7 @@ export const caseStudies: CaseStudy[] = [
     stack: ["Node.js", "Vanilla JavaScript", "No runtime API"],
     built: [
       reported(
-        "Built with Codex in one session; its README says so. I am not claiming the code as hand-written. Every student gets their own seeded instance of the same concept. Each template can parameterize a seed, solve the instance, fingerprint the answer into a seed-bound proof key and verify it. An answer is valid only for the instance that produced it. The README calls this Solver-Bound Validity.",
+        "Also Codex, also one session, and the README says so. Every student gets their own seeded instance of the same concept. Each template can parameterize a seed, solve the instance, fingerprint the answer into a seed-bound proof key and verify it. An answer is valid only for the instance that produced it. The README calls this Solver-Bound Validity.",
       ),
       reported(
         "A wrong answer gets no red cross. The feedback engine finds the reasoning step that broke by comparing against the template's own solver, then answers three questions: what skill is this, what happened on your numbers, what to try next. A fresh variant is one click away and the mastery meter fills only on a genuine pass.",
@@ -212,7 +217,7 @@ export const caseStudies: CaseStudy[] = [
       reported("Zero dependencies and no API key at runtime, so it works offline."),
       surveyed("The repository is public under the MIT licence, with eight commits on Jul 21, 2026.", repo("keymark")),
     ],
-    placing: unsurveyed("Outcome at OpenAI Build Week: [NATALIA: submitted or not, and any placing]."),
+    placing: unsurveyed("Outcome at OpenAI Build Week: [NATALIA: submitted or not, and any placing].", "Submission status and any placing: not recorded."),
     errata: [
       reported(
         "The first version accepted a copied answer when two students' instances landed on the same number. The seed-bound proof key fixes it, and the self-test now covers it.",
@@ -220,7 +225,7 @@ export const caseStudies: CaseStudy[] = [
       reported(
         "It started as anti-cheating. On Jul 21 the framing was rebuilt around learning, because copying failing is a side effect of the design and not the point.",
       ),
-      reported("There has been no classroom pilot, so the learning gain is unmeasured."),
+      reported("No classroom pilot, so the learning gain is a hope with a self-test next to it."),
     ],
     links: [repo("keymark")],
   },
@@ -242,7 +247,10 @@ export const caseStudies: CaseStudy[] = [
     result: [
       reported("The final cut is 2:53 at 1920x1080, inside the 3-minute rule."),
     ],
-    placing: unsurveyed("Submission and result: [NATALIA: was the submission confirmed by the platform, and was a result announced]."),
+    placing: unsurveyed(
+      "Submission and result: [NATALIA: was the submission confirmed by the platform, and was a result announced].",
+      "The deadline was Oct 27. No platform confirmation and no announced result are on record.",
+    ),
     errata: [
       reported(
         "I changed concept three times before this one: dengue forecasting was a no-go, a neighbourhood alert app called Alerta Vecina was too simple, and Vado, my next idea, I rejected myself.",
@@ -279,7 +287,10 @@ export const caseStudies: CaseStudy[] = [
         "My notes and commit log record the live room fixing a real pytest bug and finalizing only after the suite went green. I did not rerun it today.",
       ),
     ],
-    placing: unsurveyed("Submission and placing: [NATALIA: was the lablab submission finished, and was a video recorded]."),
+    placing: unsurveyed(
+      "Submission and placing: [NATALIA: was the lablab submission finished, and was a video recorded].",
+      "Whether the lablab submission was finished is not on record.",
+    ),
     errata: [
       reported(
         "An adversarial review of the first three systems found real bugs. In Rollback Room three specialists told three different incident stories, which then caused an infinite bounce loop. In the prior-authorization system a repair counter was dropped from a payload, so gap repair could recurse without bound. In Atlas the demo shims invented data the live path would never receive.",
@@ -313,7 +324,10 @@ export const caseStudies: CaseStudy[] = [
         "After that I used the arena to rank public notebook agents against each other and submitted the winners, with their authors credited under their licence. Those agents are not my algorithms.",
       ),
     ],
-    placing: unsurveyed("Final placement: [NATALIA: the final leaderboard was a fresh two-week rating after the deadline; add your placement]."),
+    placing: unsurveyed(
+      "Final placement: [NATALIA: the final leaderboard was a fresh two-week rating after the deadline; add your placement].",
+      "Final placement: the leaderboard was a fresh two-week rating after the deadline, and the standing is not on record.",
+    ),
     errata: [
       reported(
         "A full diversification rewrite lost 0 of 5 and then 1 of 5 to its parent. Diversification hurt, and reading the drain live was the only change that helped. Never bundle a rewrite with a fix.",
@@ -322,9 +336,9 @@ export const caseStudies: CaseStudy[] = [
         "Better routing for farm hands moved movement from 62 percent to 50 percent of actions and still lowered the bank on two of four seeds. Utilization is capped by watering, not pathing. I reverted it.",
       ),
       reported(
-        "A balance patch halved version 2's income overnight, from about 45 thousand to 22 thousand. I now check the host's discussion board before trusting any old number.",
+        "A balance patch halved version 2's income overnight, from about 45 thousand to 22 thousand, and every number I had written down became fiction. The host's discussion board now comes before any old number.",
       ),
-      reported("A rollout-search agent worked mechanically and was still a dead end."),
+      reported("A rollout-search agent did exactly what it was designed to do and went nowhere."),
     ],
     links: [],
   },
@@ -350,22 +364,35 @@ export const caseStudies: CaseStudy[] = [
       reported("A demo runs 15 scenarios against a customer-service agent: safe requests, injections, jailbreaks, tool abuse, scope violations and a zero-permission boot."),
       reported("A Next.js dashboard lets anyone fire attacks and read the trace for each one."),
     ],
-    placing: unsurveyed("Result at iSAFE: [NATALIA: outcome of the hackathon entry]."),
+    placing: unsurveyed("Result at iSAFE: [NATALIA: outcome of the hackathon entry].", "Result at iSAFE: no outcome on record."),
     errata: [
-      surveyed("The repository holds a single commit, dated Mar 29, 2026, and has no licence file.", repo("aegis")),
-      reported("There is no automated test suite. The 15 scenarios are my own, so they show the rules fire, not that the rules are complete."),
-      reported("Pattern matching only catches patterns it knows. I never measured how often a paraphrased attack gets past it."),
+      surveyed("One commit, dated Mar 29, 2026, and no licence file.", repo("aegis")),
+      reported("No automated tests. The 15 scenarios were written by the person who wrote the rules, so they show that the rules fire and say nothing about whether the rules are enough."),
+      reported("Pattern matching catches the patterns it knows. How often a paraphrased attack walks past it was never measured."),
     ],
     links: [repo("aegis")],
     plate: {
-      src: "/img/aegis.jpg",
+      src: "/img/aegis-plate.jpg",
+      original: "/img/original/aegis.jpg",
       width: 540,
       height: 738,
       alt: "AEGIS accountability origin trace: an injected input flows through quarantine scan and two threat matches to a blocked verdict.",
-      caption: "Screenshot of the dashboard trace for one blocked attack.",
+      caption: "Screenshot of the dashboard trace for one blocked attack, with the map zoom buttons painted out.",
     },
   },
 ];
+
+export function publicClaimText(claim: Claim): string {
+  return claim.status === "unsurveyed" && claim.publicText ? claim.publicText : claim.text;
+}
+
+export function collectGaps(studies: CaseStudy[]): string[] {
+  return studies.flatMap((study) =>
+    [...study.built, ...study.result, study.placing, ...study.errata]
+      .filter((claim) => claim.status === "unsurveyed")
+      .map((claim) => `${study.slug}: ${claim.text}`),
+  );
+}
 
 export function findCaseStudy(slug: string): CaseStudy | undefined {
   return caseStudies.find((study) => study.slug === slug);
@@ -386,6 +413,9 @@ export function validateCaseStudies(studies: CaseStudy[]): string[] {
       }
       const hasMarker = claim.text.includes(MARKER);
       if (claim.status === "unsurveyed" && !hasMarker) errors.push(`${where}: unsurveyed claim without a ${MARKER} ...] marker`);
+      if (claim.status === "unsurveyed" && (!claim.publicText || claim.publicText.includes(MARKER))) {
+        errors.push(`${where}: unsurveyed claim needs a public sentence with no ${MARKER} ...] marker`);
+      }
       if (claim.status !== "unsurveyed" && hasMarker) errors.push(`${where}: ${claim.status} claim carries a ${MARKER} ...] marker`);
       if (claim.status === "surveyed" && !claim.evidence?.href.startsWith("https://")) {
         errors.push(`${where}: surveyed claim without a linked source`);
