@@ -1,3 +1,16 @@
+# Portfolio status, 2026-11-15 (round 3)
+
+Round 3 answers the second blind juror. Screenshots: `docs/review/round-3/`.
+
+- 3D: land is a flat paper plane (height capped at 5 m), exaggeration cut from 45x to 29x, tilt reduced to 54 degrees, hatch and halftone noise removed, hard cast shadows marched in the shader so channels read as cut banks, thinner chart-symbol marks, sheet fits the frame.
+- No cyan interface colour: bearings, staff pointer, focus rings and hover are ink. Aqua survives only as the shallow wash plate.
+- Type: Fraunces replaced by IM Fell English (OFL, local subset). Cartouche is one bilingual chart block (Levanto / Surveyed by), no tagline.
+- Sheets: one frame (left rail, same width everywhere), five forms by content: ledger (Brote, Finding Mary), report of loss (Kaggriculture), with plate (Cold Case, AEGIS), notebook (Ouroboros, Because Therefore), facing pages (Paso del Nino, Aqui Aprenderas). The filler "As recorded" column is gone; only real run/checked states print.
+- Copy: Notes rewritten in plain first person, "Who drew what" now says what was said and what the agent did. Resume rebuilt in the chart's type and hanging date column.
+- First load is about 475 KB (IM Fell costs 30 KB more than Fraunces); test limit moved from 450 to 480 KB. Still above the 400 KB target.
+
+---
+
 # Portfolio status, 2026-11-14 (round 2)
 
 Round 2 on branch carta-estero-salado-2026-11 answers the blind juror. Screenshots: `docs/review/round-2/`. Open questions moved off the page into `docs/OPEN-QUESTIONS.md`.

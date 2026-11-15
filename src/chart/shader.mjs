@@ -88,6 +88,18 @@ float heightAt(vec2 uv) {
   return mix(mix(s3, s2, sx), mix(s1, s0, sx), sy);
 }
 
+float castShadow(vec2 uv, float own) {
+  vec2 dir = normalize(vec2(-0.62, -0.46)) / 100.0;
+  float blocked = 0.0;
+  for (int i = 1; i <= 10; i++) {
+    float d = float(i) * 0.7;
+    float h = min(texture2D(uHeight, uv + dir * d).r, HEIGHT_CAP) * RELIEF_Y * uRelief;
+    float ray = own + d * 0.83;
+    blocked = max(blocked, smoothstep(-0.01, 0.06, h - ray));
+  }
+  return blocked;
+}
+
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
   p += dot(p, p + 45.32);
@@ -155,8 +167,10 @@ void main() {
   vec3 n = normalize(vec3(-gx, 1.0, -gz));
   vec3 L = normalize(vec3(-0.62, 0.64, -0.46));
   float shade = dot(n, L) - L.y;
-  float lit = smoothstep(0.02, 0.4, shade) * uShade;
-  float shadow = smoothstep(0.02, 0.5, -shade) * uShade;
+  float lit = smoothstep(0.03, 0.22, shade) * uShade;
+  float own = min(z, HEIGHT_CAP) * RELIEF_Y * uRelief;
+  float shadowCast = castShadow(uv, own);
+  float shadow = max(smoothstep(0.03, 0.2, -shade), shadowCast) * uShade;
 
   float depth = uTide - z;
   float aaDepth = max(fwidth(depth) * 0.8, 0.0008);
@@ -168,11 +182,6 @@ void main() {
   float stipple = step(0.84, hash(stippleCell)) * flats * (1.0 - wet);
   vec2 stippleP = fract(uv * 360.0) - 0.5;
   ground = mix(ground, INK, stipple * (1.0 - smoothstep(0.18, 0.3, length(stippleP))) * 0.28);
-
-  float hatchCoord = (gl_FragCoord.x + gl_FragCoord.y) / (6.5 * uPx);
-  float hatchLine = 1.0 - smoothstep(0.1, 0.1 + fwidth(hatchCoord) * 1.2, abs(fract(hatchCoord) - 0.5) * 2.0 - 0.8);
-  float landMask = smoothstep(3.9, 4.4, z) * (1.0 - wet);
-  ground = mix(ground, INK, hatchLine * landMask * (0.13 + 0.12 * shadow));
 
   vec3 c = mix(ground, PAPER, wet);
 
@@ -189,15 +198,8 @@ void main() {
   c *= mix(vec3(1.0), midTint, midCov);
   c *= mix(vec3(1.0), deepTint, deepCov);
 
-  c = mix(c, PAPER, lit * 0.32 * (1.0 - wet * 0.6));
-  c *= mix(vec3(1.0), vec3(0.66, 0.7, 0.9), shadow * 0.7);
-
-  vec2 hp = gl_FragCoord.xy / (uPx * 5.2);
-  vec2 rp = vec2(hp.x + hp.y, hp.y - hp.x) * 0.7071;
-  vec2 hc = fract(rp) - 0.5;
-  float radius = sqrt(clamp(shadow, 0.0, 1.0)) * 0.46;
-  float dotMask = (1.0 - smoothstep(radius - 0.08, radius + 0.08, length(hc))) * step(0.1, shadow);
-  c = mix(c, INK, dotMask * 0.3);
+  c = mix(c, PAPER, lit * 0.34 * (1.0 - wet * 0.5));
+  c *= mix(vec3(1.0), vec3(0.62, 0.67, 0.88), shadow * 0.78);
 
   float w = fwidth(z);
   float lines = 0.0;

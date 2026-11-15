@@ -92,7 +92,7 @@ try {
 
     const ctx = await browser.newContext({ viewport: { width, height } });
     const pg = await ctx.newPage();
-    for (const [name, route] of [["index-to-soundings", "/work/"], ["corrections", "/cv/"], ["resume", "/resume/"], ["direction-aegis", "/work/aegis/"], ["direction-kaggriculture", "/work/kaggriculture/"], ["direction-brote", "/work/brote/"]]) {
+    for (const [name, route] of [["index-to-soundings", "/work/"], ["corrections", "/cv/"], ["resume", "/resume/"], ...["brote", "cold-case", "finding-mary", "aegis", "because-therefore", "kaggriculture", "band-of-agents", "paso-del-nino", "aqui-aprenderas"].map((slug) => [`direction-${slug}`, `/work/${slug}/`])]) {
       await pg.goto(`${server.origin}${route}`);
       await pg.waitForTimeout(300);
       await shot(pg, `${name}-${label}`, { fullPage: true });

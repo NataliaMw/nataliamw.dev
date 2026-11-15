@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { VERTICAL_EXAGGERATION } from "@/chart/camera.mjs";
 import { TIDE } from "@/chart/config.mjs";
 import { fixLines, graticule, neatline } from "@/chart/frame.mjs";
 import { placeLabels } from "@/chart/labels.mjs";
@@ -88,7 +89,7 @@ function panelHtml(slug: string) {
 
 function viewCaption(live: boolean, relief: number, tide: number) {
   const state = tideState(tide);
-  if (live && relief > RELIEF_VISIBLE_FROM) return `Relief at ${tideLabel(tide)}. Vertical scale exaggerated about 45 times.`;
+  if (live && relief > RELIEF_VISIBLE_FROM) return `Relief at ${tideLabel(tide)}. Vertical scale exaggerated about ${VERTICAL_EXAGGERATION} times.`;
   return state === "low"
     ? `Plan at low water, ${tideLabel(tide)}. Flats that dry are tinted paper; only the channels hold water.`
     : `Plan at high water, ${tideLabel(tide)}. The flats are covered and the channels run full.`;
@@ -306,10 +307,10 @@ export function ChartSheet({ entries }: { entries: ClientEntry[] }) {
           <div className="cartouche">
             <p className="cartouche-chart">Chart No. 1</p>
             <p className="cartouche-title"><i>Estero Salado</i>, Guayaquil</p>
+            <p className="cartouche-by"><span lang="es">Levantó</span> / <i lang="en">Surveyed by</i></p>
             <h1 className="cartouche-name">Natalia Mawyin</h1>
-            <p className="cartouche-line" lang="es">Ingeniera de IA. De Guayaquil.</p>
-            <p className="cartouche-line" lang="en">AI engineer. From Guayaquil.</p>
-            <p className="cartouche-edition">Edition of November 2026. Not for navigation.</p>
+            <p className="cartouche-edition"><span lang="es">Edición de noviembre de 2026</span><i lang="en">Edition of November 2026</i></p>
+            <p className="cartouche-edition"><span lang="es">No apta para la navegación</span><i lang="en">Not for navigation</i></p>
           </div>
 
           <div className="chart-bar">

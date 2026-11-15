@@ -21,22 +21,31 @@ function hullGeometry() {
   shape.moveTo(outline[0][0], outline[0][1]);
   for (const [x, y] of outline.slice(1)) shape.lineTo(x, y);
   shape.closePath();
-  const geometry = new ExtrudeGeometry(shape, { depth: 0.5, bevelEnabled: false });
+  const geometry = new ExtrudeGeometry(shape, { depth: 0.28, bevelEnabled: false });
   geometry.rotateX(-Math.PI / 2);
   geometry.rotateY(0.6);
   return geometry;
 }
 
+function disc(radius, y = 0) {
+  return lathe([[0.01, y], [radius, y], [radius, y + 0.08], [0.01, y + 0.08]]);
+}
+
 export const MARK_PARTS = {
   buoy: () => [
-    { geometry: lathe([[0.01, 0], [0.55, 0.0], [0.55, 0.18], [0.1, 0.3], [0.1, 1.0], [0.75, 1.05], [0.95, 1.45], [0.6, 1.95], [0.01, 2.1]]), tone: "ink" },
+    { geometry: disc(0.5), tone: "ink" },
+    { geometry: lathe([[0.01, 0.08], [0.07, 0.08], [0.07, 1.2], [0.01, 1.2]]), tone: "ink" },
+    { geometry: lathe([[0.01, 1.1], [0.35, 1.2], [0.58, 1.55], [0.58, 1.85], [0.35, 2.2], [0.01, 2.3]]), tone: "ink" },
   ],
   beacon: () => [
-    { geometry: lathe([[0.01, 0], [0.8, 0], [0.8, 0.14], [0.14, 0.24], [0.14, 3.0], [0.4, 3.0], [0.4, 3.25], [0.01, 3.3]]), tone: "ink" },
+    { geometry: disc(0.5), tone: "ink" },
+    { geometry: lathe([[0.01, 0.08], [0.09, 0.08], [0.09, 3.6], [0.01, 3.6]]), tone: "ink" },
+    { geometry: lathe([[0.01, 3.5], [0.55, 3.5], [0.01, 4.5]]), tone: "ink" },
   ],
   light: () => [
-    { geometry: lathe([[0.01, 0], [0.95, 0], [0.95, 0.3], [0.6, 0.45], [0.42, 2.7], [0.78, 2.78], [0.78, 2.98], [0.01, 3.0]]), tone: "ink" },
-    { geometry: lathe([[0.01, 3.0], [0.5, 3.0], [0.5, 3.7], [0.01, 4.1]]), tone: "light" },
+    { geometry: disc(0.7), tone: "ink" },
+    { geometry: lathe([[0.01, 0.08], [0.32, 0.08], [0.16, 4.0], [0.01, 4.0]]), tone: "ink" },
+    { geometry: lathe([[0.01, 3.9], [0.4, 3.9], [0.4, 4.6], [0.01, 4.9]]), tone: "light" },
   ],
   wreck: () => [{ geometry: hullGeometry(), tone: "hull" }],
 };
@@ -76,7 +85,7 @@ export const TONES = {
   ink: { color: COLORS.ink, shadow: COLORS.deep },
   hull: { color: COLORS.ink, shadow: COLORS.deep },
   light: { color: LANTERN, shadow: LANTERN },
-  hover: { color: COLORS.aqua, shadow: COLORS.aqua },
+  hover: { color: COLORS.ink, shadow: COLORS.ink },
   covered: { color: COLORS.mid, shadow: COLORS.deep },
 };
 

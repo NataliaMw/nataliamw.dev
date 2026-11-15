@@ -10,6 +10,7 @@ export type Claim = {
   status: ClaimStatus;
   evidence?: CaseStudyLink;
   publicText?: string;
+  state?: string;
 };
 
 export type CaseStudy = {
@@ -32,7 +33,7 @@ const repo = (name: string): CaseStudyLink => ({
   href: `https://github.com/NataliaMw/${name}`,
 });
 
-const reported = (text: string): Claim => ({ text, status: "reported" });
+const reported = (text: string, state?: string): Claim => ({ text, status: "reported", state });
 const surveyed = (text: string, evidence: CaseStudyLink): Claim => ({ text, status: "surveyed", evidence });
 const unsurveyed = (text: string, publicText: string): Claim => ({ text, status: "unsurveyed", publicText });
 
@@ -58,6 +59,7 @@ export const caseStudies: CaseStudy[] = [
     result: [
       reported(
         "Seven commits take it from scaffold on Oct 12 to v0.3.0 on Nov 13, with most of the work in the first three days. v0.3.0 builds as a debug APK and the CLI and Kotlin test suites pass.",
+        "Run here, passes",
       ),
       reported("I seeded it with my real deadlines, including the #AIforImpact submission and the painting contest."),
       reported("The repository is private, so there is nothing to open. I can demo it on a phone."),
@@ -69,6 +71,7 @@ export const caseStudies: CaseStudy[] = [
       ),
       reported(
         "Since then I read the code and not the summaries. What still has not happened: the v0.3.0 phone screens (back button, the add sheet, the deep link, the agent reply card) and the phone to Syncthing to CLI round trip have not been run on an emulator or a device yet, and the widgets have never been tapped on a real launcher. The last signed release APK is v0.2.0; v0.3.0 has only a debug build.",
+        "Not run",
       ),
     ],
     links: [],
@@ -96,6 +99,7 @@ export const caseStudies: CaseStudy[] = [
       reported("Pull requests #42 to #62 were merged into main by Nov 7, 2026."),
       reported(
         "The web build ran with zero console errors. On the Android emulator it went from title to credits without a crash and launched in 3.5 seconds.",
+        "Run in Chromium and on an emulator",
       ),
     ],
     placing: unsurveyed(
@@ -108,8 +112,9 @@ export const caseStudies: CaseStudy[] = [
       ),
       reported(
         "The same audit flagged shipped art with no recorded source, including copies of famous paintings. That was still open when the audit was written on Oct 24.",
+        "Open on Oct 24",
       ),
-      reported("The Windows export was inspected but never run on a Windows machine, and the macOS export was unsigned."),
+      reported("The Windows export was inspected but never run on a Windows machine, and the macOS export was unsigned.", "Never run on Windows"),
       reported(
         "The anomaly-corridor genre is saturated, with more than 70 copies of one hit in the market research. The corridor is now one beat of the game, not the whole game.",
       ),
@@ -303,7 +308,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "kaggriculture",
     title: "Kaggriculture",
-    line: "An arena and an economics script for a two-player Kaggle farming simulation.",
+    line: "One version won 46 to 4 and earned less than its parent. It was three bugs.",
     context: "Kaggle simulation competition, solo",
     period: "Aug to Sep 2026",
     stack: ["Python", "kaggle-environments", "Wilson confidence intervals"],

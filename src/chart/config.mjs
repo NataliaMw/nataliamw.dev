@@ -27,7 +27,7 @@ export const EDITION = {
   place: "Guayaquil",
   month: "November 2026",
   author: "Natalia Mawyin",
-  scale: "about 1:73 000 at the neatline, vertical scale exaggerated about 45 times",
+  scale: "about 1:73 000 at the neatline, vertical scale exaggerated about 29 times",
 };
 
 export const COLORS = {

@@ -73,7 +73,7 @@ test("no comments in code", () => {
 });
 
 test("fonts are stored locally with their licences and carry tabular figures", () => {
-  for (const name of ["fraunces-display.woff2", "fraunces-display-italic.woff2", "newsreader-text.woff2", "newsreader-text-italic.woff2", "newsreader-caption.woff2", "OFL-Fraunces.txt", "OFL-Newsreader.txt"]) {
+  for (const name of ["imfell-english.woff2", "imfell-english-italic.woff2", "newsreader-text.woff2", "newsreader-text-italic.woff2", "newsreader-caption.woff2", "OFL-IMFell.txt", "OFL-Newsreader.txt"]) {
     assert.ok(existsSync(path.join(root, "public", "fonts", name)), name);
   }
   const charset = JSON.parse(readFileSync(path.join(root, "public", "fonts", "charset.json"), "utf8"));
@@ -99,4 +99,41 @@ test("every character in the shipped copy renders in the subset fonts, Spanish i
   assert.deepEqual([...missing], []);
   const spanish = "Ingeniera de IA, y pintora. De Guayaquil. Aquí Aprenderás. Paso del Niño.";
   for (const char of spanish) assert.ok(char === " " || covered.has(char.codePointAt(0)), char);
+});
+
+test("the aqua wash plate never doubles as an interface colour", () => {
+  const css = text(path.join(root, "src", "app", "globals.css"));
+  assert.equal((css.match(/var\(--aqua\)/g) ?? []).length, 0);
+  const marks = text(path.join(root, "src", "chart", "marks.mjs"));
+  assert.ok(!/hover:\s*\{[^}]*aqua/.test(marks));
+});
+
+test("the terrain shader casts hard shadows and carries no hatch or halftone noise", () => {
+  const shader = text(path.join(root, "src", "chart", "shader.mjs"));
+  assert.match(shader, /castShadow/);
+  assert.ok(!/hatchLine|dotMask|landMask/.test(shader));
+});
+
+test("the nine sheets use at least four different forms and no sheet states a filler standing", () => {
+  const out = path.join(root, "out", "work");
+  if (!existsSync(out)) return;
+  const forms = new Set();
+  const slugs = readdirSync(out).filter((name) => statSync(path.join(out, name)).isDirectory());
+  assert.equal(slugs.length, 9);
+  for (const slug of slugs) {
+    const html = text(path.join(out, slug, "index.html"));
+    const form = /data-form="([a-z]+)"/.exec(html);
+    assert.ok(form, `${slug} has no form`);
+    forms.add(form[1]);
+    assert.ok(!html.includes("As recorded"), `${slug} still prints a filler standing`);
+    assert.ok(html.includes("What failed"), `${slug} lost its What failed`);
+  }
+  assert.ok(forms.size >= 4, [...forms].join(","));
+});
+
+test("the cartouche speaks as one bilingual chart, not two taglines", () => {
+  const sheet = text(path.join(root, "src", "components", "ChartSheet.tsx"));
+  assert.ok(!/Ingeniera de IA\. De Guayaquil/.test(sheet));
+  assert.match(sheet, /Levantó/);
+  assert.match(sheet, /Surveyed by/);
 });

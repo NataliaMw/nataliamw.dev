@@ -17,7 +17,7 @@ Craft sources: Eduard Imhof, Cartographic Relief Presentation (1965) for the sha
 
 ## Type
 
-Fraunces for display, Newsreader for text and captions. Both SIL OFL 1.1, self-hosted as subsets in `public/fonts` with their licence texts. Numerals are tabular. A test checks that every character in the shipped copy, Spanish included, exists in the subsets.
+IM Fell English (Igino Marini, after the types cut by Fell in the 1670s) for display, Newsreader for text and captions. Both SIL OFL 1.1, self-hosted as subsets in `public/fonts` with their licence texts. Numerals are tabular. A test checks that every character in the shipped copy, Spanish included, exists in the subsets.
 
 ## Claim status, drawn as line style
 

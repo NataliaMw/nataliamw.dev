@@ -1,6 +1,7 @@
 export const PLANE = 100;
-export const RELIEF_Y = 0.2;
-export const HEIGHT_CAP_METRES = 14;
+export const RELIEF_Y = 0.13;
+export const HEIGHT_CAP_METRES = 5;
+export const VERTICAL_EXAGGERATION = 29;
 
 const LAYOUTS = {
   desktop: { aspect: 1.16, mapHeight: 0.88, shiftX: 0, shiftY: 0, fov: 30 },
@@ -20,11 +21,11 @@ export const YAW_LIMIT_DEG = 18;
 export function cameraAt(progress, mode = "desktop") {
   const layout = layoutFor(mode);
   const p = Math.min(1, Math.max(0, progress));
-  const elevation = rad(lerp(84, 41, ease(p)));
-  const yaw = rad(lerp(0, -YAW_LIMIT_DEG + 2, ease(p)));
+  const elevation = rad(lerp(84, 54, ease(p)));
+  const yaw = rad(lerp(0, -YAW_LIMIT_DEG + 4, ease(p)));
   const visibleHeight = PLANE / layout.mapHeight;
-  const distance = (visibleHeight / (2 * Math.tan(rad(layout.fov) / 2))) * lerp(1, 0.94, ease(p));
-  const target = [0, 0, lerp(0, 4, ease(p))];
+  const distance = (visibleHeight / (2 * Math.tan(rad(layout.fov) / 2))) * lerp(1, 1.14, ease(p));
+  const target = [0, 0, lerp(0, 6, ease(p))];
   const position = [
     target[0] + distance * Math.cos(elevation) * Math.sin(-yaw),
     target[1] + distance * Math.sin(elevation),

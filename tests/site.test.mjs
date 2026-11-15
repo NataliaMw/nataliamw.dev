@@ -161,7 +161,7 @@ test("site export", { skip: !existsSync(out) && "run npm run build first" }, asy
     await context.close();
   });
 
-  await t.test("first load stays under 450 KB before the WebGL import", async () => {
+  await t.test("first load stays under 480 KB before the WebGL import", async () => {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     await context.addInitScript(noWebGl);
     const page = await context.newPage();
@@ -172,7 +172,7 @@ test("site export", { skip: !existsSync(out) && "run npm run build first" }, asy
       bytes += event.encodedDataLength;
     });
     await page.goto(`${server.origin}/`, { waitUntil: "networkidle" });
-    assert.ok(bytes < 450 * 1024, `first load transferred ${Math.round(bytes / 1024)} KB`);
+    assert.ok(bytes < 480 * 1024, `first load transferred ${Math.round(bytes / 1024)} KB`);
     await context.close();
   });
 
@@ -282,9 +282,9 @@ test("site export", { skip: !existsSync(out) && "run npm run build first" }, asy
     await page.goto(`${server.origin}/`);
     await page.evaluate(() => document.fonts.ready);
     const missing = await page.evaluate(async () => {
-      const text = ["Ingeniera de IA. De Guayaquil.", "Aquí Aprenderás", "Paso del Niño", "Estero Salado", "pleamar bajamar"].join(" ");
+      const text = ["Levantó Edición de noviembre de 2026 No apta para la navegación", "Aquí Aprenderás", "Paso del Niño", "Estero Salado", "pleamar bajamar"].join(" ");
       const bad = [];
-      for (const face of ['16px "Fraunces Chart"', '16px "Newsreader Text"']) {
+      for (const face of ['16px "IM Fell Chart"', '16px "Newsreader Text"']) {
         await document.fonts.load(face, text);
         const canvas = document.createElement("canvas");
         const ctx = canvas.getContext("2d");

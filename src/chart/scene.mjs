@@ -143,7 +143,7 @@ export function createChartScene({ canvas, heights, mode = "desktop", fontFamily
     const parts = MARK_PARTS[kind]().map((part) => {
       const material = markMaterial(part.tone);
       const mesh = new Mesh(part.geometry, material);
-      mesh.scale.setScalar(2.1);
+      mesh.scale.setScalar(2.9);
       scene.add(mesh);
       return { mesh, material, tone: part.tone };
     });
@@ -156,8 +156,7 @@ export function createChartScene({ canvas, heights, mode = "desktop", fontFamily
   function applyTone(entry) {
     for (const part of entry.parts) {
       let tone = part.tone;
-      if (entry.feature.slug === state.hover) tone = "hover";
-      else if (entry.kind === "wreck" && state.tide > entry.z + 0.1 + WRECK_DRYING_HEIGHT_METRES * 0) tone = "covered";
+      if (entry.kind === "wreck" && state.tide > entry.z + 0.1 + WRECK_DRYING_HEIGHT_METRES * 0) tone = "covered";
       setMaterialTone(part.material, tone);
     }
   }
@@ -184,6 +183,7 @@ export function createChartScene({ canvas, heights, mode = "desktop", fontFamily
     for (const entry of marks) {
       const world = lonLatToWorld(entry.feature.lon, entry.feature.lat, REGION, entry.z, p);
       for (const part of entry.parts) {
+        part.mesh.scale.setScalar(entry.feature.slug === state.hover ? 3.7 : 2.9);
         part.mesh.visible = p > MESH_FROM_PROGRESS;
         part.mesh.position.set(world[0], world[1], world[2]);
       }
@@ -211,7 +211,7 @@ export function createChartScene({ canvas, heights, mode = "desktop", fontFamily
     },
     setHover(slug) {
       state.hover = slug;
-      for (const entry of marks) applyTone(entry);
+      update();
     },
     render() {
       renderer.render(scene, camera);

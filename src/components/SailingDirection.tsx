@@ -4,77 +4,83 @@ import type { ChartEntry } from "@/lib/chart-data";
 import { Inset } from "./Inset";
 import { Symbol } from "./Symbol";
 
-const DROPS = [0, 56, 16, 88, 32, 72, 8, 48, 104];
+export type SheetForm = "ledger" | "loss" | "plate" | "notebook" | "facing";
+
+const NOTEBOOK = new Set(["band-of-agents", "because-therefore"]);
+
+export function formFor(entry: ChartEntry): SheetForm {
+  if (entry.status === "failed") return "loss";
+  if (entry.status === "doubtful") return "ledger";
+  if (entry.study.plate) return "plate";
+  return NOTEBOOK.has(entry.slug) ? "notebook" : "facing";
+}
+
+const DROPS = { facing: 72, notebook: 0 };
 
 function ClaimRow({ claim, flag }: { claim: Claim; flag: string }) {
-  const text = claim.text;
   if (claim.status === "unsurveyed") {
     return (
       <p className="claim claim-open">
         <span className="flag" title={flag === "PD" ? "Position doubtful" : "Existence doubtful"}>{flag}</span>
-        {text}
+        {claim.text}
       </p>
     );
   }
   if (claim.status === "surveyed" && claim.evidence) {
     return (
       <p className="claim claim-surveyed">
-        {text}{" "}
-        <a href={claim.evidence.href} rel="noopener">source: {claim.evidence.label}</a>
+        {claim.text}{" "}
+        <a href={claim.evidence.href} rel="noopener">{claim.evidence.label}</a>
       </p>
     );
   }
-  return <p className="claim">{text}</p>;
+  return <p className="claim">{claim.text}</p>;
+}
+
+function Claims({ claims, flag }: { claims: Claim[]; flag: string }) {
+  return <>{claims.map((claim, i) => <ClaimRow key={i} claim={claim} flag={flag} />)}</>;
 }
 
 function Source({ entry }: { entry: ChartEntry }) {
   const { study } = entry;
+  const shown = new Set([...study.built, ...study.result, ...study.errata].flatMap((claim) => (claim.evidence ? [claim.evidence.href] : [])));
+  const links = study.links.filter((link) => !shown.has(link.href));
+  if (links.length === 0) return null;
   return (
-    <>
+    <div className="source">
       <h3>Source</h3>
-      {study.links.length > 0 ? (
-        <p className="claim">{study.links.map((link) => <a key={link.href} href={link.href} rel="noopener">{link.label}</a>)}</p>
-      ) : (
-        <p className="claim">No public page is linked to this feature.</p>
-      )}
-    </>
+      <p className="claim">{links.map((link) => <a key={link.href} href={link.href} rel="noopener">{link.label}</a>)}</p>
+    </div>
   );
 }
 
 function Plate({ entry }: { entry: ChartEntry }) {
-  const { study } = entry;
+  const { plate } = entry.study;
+  if (!plate) return null;
   return (
-    <>
-      {study.plate && (
-        <figure className="plate">
-          <Image src={study.plate.src} alt={study.plate.alt} width={study.plate.width} height={study.plate.height} loading="lazy" />
-          <figcaption>{study.plate.caption}</figcaption>
-        </figure>
-      )}
-      <Inset slug={entry.slug} />
-    </>
+    <figure className="plate" data-shape={plate.height > plate.width ? "tall" : "wide"}>
+      <Image src={plate.src} alt={plate.alt} width={plate.width} height={plate.height} loading="lazy" />
+      <figcaption>{plate.caption}</figcaption>
+    </figure>
   );
 }
 
-function Particulars({ entry, strip = false }: { entry: ChartEntry; strip?: boolean }) {
+function Rail({ entry }: { entry: ChartEntry }) {
   const { study } = entry;
   return (
-    <dl className={strip ? "soundings strip" : "soundings"}>
-      <div><dt>Symbol</dt><dd><Symbol kind={entry.symbol} size={20} /> {entry.symbol}</dd></div>
-      <div><dt>Status</dt><dd>{entry.statusLabel}{entry.abbreviations.length > 0 && <> <span className="flag">{entry.abbreviations.join(" ")}</span></>}</dd></div>
-      <div><dt>Surveyed</dt><dd>{entry.surveyed.text}</dd></div>
-      <div><dt>Period</dt><dd>{study.period}</dd></div>
-      <div><dt>Entered</dt><dd>{study.context}</dd></div>
-      <div><dt>Charted at</dt><dd>{entry.locality}</dd></div>
-      <div><dt>Built with</dt><dd>{study.stack.join(", ")}</dd></div>
-    </dl>
+    <div className="rail">
+      <dl className="soundings">
+        <div><dt>Symbol</dt><dd><Symbol kind={entry.symbol} size={20} /> {entry.symbol}</dd></div>
+        <div><dt>Status</dt><dd>{entry.statusLabel}{entry.abbreviations.length > 0 && <> <span className="flag">{entry.abbreviations.join(" ")}</span></>}</dd></div>
+        <div><dt>Surveyed</dt><dd>{entry.surveyed.text}</dd></div>
+        <div><dt>Period</dt><dd>{study.period}</dd></div>
+        <div><dt>Entered</dt><dd>{study.context}</dd></div>
+        <div><dt>Charted at</dt><dd>{entry.locality}</dd></div>
+        <div><dt>Built with</dt><dd>{study.stack.join(", ")}</dd></div>
+      </dl>
+      {!study.plate && <Inset slug={entry.slug} />}
+    </div>
   );
-}
-
-function standing(claim: Claim): { word: string; link?: Claim["evidence"] } {
-  if (claim.status === "surveyed") return { word: "Checked", link: claim.evidence };
-  if (claim.status === "unsurveyed") return { word: "Not on record" };
-  return { word: "As recorded" };
 }
 
 function Ledger({ entry }: { entry: ChartEntry }) {
@@ -87,24 +93,21 @@ function Ledger({ entry }: { entry: ChartEntry }) {
   return (
     <div className="ledger">
       <table>
-        <caption className="hide">Every claim on this sheet and how far it has been checked</caption>
-        <thead><tr><th scope="col">Claim</th><th scope="col">How it stands</th></tr></thead>
+        <caption className="hide">Every claim on this sheet, with what has been run or checked</caption>
+        <thead><tr><th scope="col">Claim</th><th scope="col">Run or checked</th></tr></thead>
         {groups.map((group) => (
           <tbody key={group.head}>
             <tr className="ledger-head"><th scope="colgroup" colSpan={2}>{group.head}</th></tr>
-            {group.claims.map((claim, i) => {
-              const how = standing(claim);
-              return (
-                <tr key={i} data-standing={claim.status}>
-                  <td>{claim.text}</td>
-                  <td className="ledger-how">
-                    {claim.status === "unsurveyed" && <span className="flag">{group.flag}</span>}
-                    {how.word}
-                    {how.link && <> <a href={how.link.href} rel="noopener">{how.link.label}</a></>}
-                  </td>
-                </tr>
-              );
-            })}
+            {group.claims.map((claim, i) => (
+              <tr key={i} data-standing={claim.status}>
+                <td>{claim.text}</td>
+                <td className="ledger-how">
+                  {claim.status === "unsurveyed" && <><span className="flag">{group.flag}</span>Not on record</>}
+                  {claim.status === "surveyed" && claim.evidence && <>Checked <a href={claim.evidence.href} rel="noopener">{claim.evidence.label}</a></>}
+                  {claim.status === "reported" && claim.state}
+                </td>
+              </tr>
+            ))}
           </tbody>
         ))}
       </table>
@@ -112,78 +115,104 @@ function Ledger({ entry }: { entry: ChartEntry }) {
   );
 }
 
+function Body({ entry, form }: { entry: ChartEntry; form: SheetForm }) {
+  const { study } = entry;
+  if (form === "ledger") {
+    return (
+      <div className="body">
+        <Ledger entry={entry} />
+        <Source entry={entry} />
+      </div>
+    );
+  }
+  if (form === "loss") {
+    return (
+      <div className="body loss-grid">
+        <div className="loss-main">
+          <h3>What failed</h3>
+          <ol className="losses">
+            {study.errata.map((claim, i) => <li key={i}><ClaimRow claim={claim} flag="ED" /></li>)}
+          </ol>
+        </div>
+        <aside className="loss-side">
+          <h3>What it was</h3>
+          <Claims claims={study.built} flag="ED" />
+          <h3>Result</h3>
+          <Claims claims={[...study.result, study.placing]} flag="PD" />
+          <Source entry={entry} />
+        </aside>
+      </div>
+    );
+  }
+  if (form === "plate") {
+    return (
+      <div className="body plate-body" data-shape={study.plate && study.plate.height > study.plate.width ? "tall" : "wide"}>
+        <Plate entry={entry} />
+        <div className="plate-cols">
+          <section><h3>What was built</h3><Claims claims={study.built} flag="ED" /></section>
+          <section><h3>Result</h3><Claims claims={[...study.result, study.placing]} flag="PD" /><Source entry={entry} /></section>
+          <section><h3>What failed</h3><Claims claims={study.errata} flag="ED" /></section>
+        </div>
+      </div>
+    );
+  }
+  if (form === "notebook") {
+    const rows = [
+      { label: "Built", head: "What was built", claims: study.built, flag: "ED" },
+      { label: "Result", head: "Result", claims: [...study.result, study.placing], flag: "PD" },
+      { label: "Failed", head: "What failed", claims: study.errata, flag: "ED" },
+    ];
+    return (
+      <div className="body notebook">
+        {rows.map((row) => (
+          <section key={row.label} className="notebook-row">
+            <h3><span aria-hidden="true">{row.label}</span><span className="hide">{row.head}</span></h3>
+            <div><Claims claims={row.claims} flag={row.flag} /></div>
+          </section>
+        ))}
+        <Source entry={entry} />
+      </div>
+    );
+  }
+  return (
+    <div className="body facing" style={{ ["--drop" as string]: `${DROPS.facing}px` }}>
+      <div className="facing-wide">
+        <h3>What was built</h3>
+        <Claims claims={study.built} flag="ED" />
+        <h3>Result</h3>
+        <Claims claims={[...study.result, study.placing]} flag="PD" />
+      </div>
+      <aside className="facing-side">
+        <h3>What failed</h3>
+        <Claims claims={study.errata} flag="ED" />
+        <Source entry={entry} />
+      </aside>
+    </div>
+  );
+}
+
+const FORM_NAME: Record<SheetForm, string> = {
+  ledger: "ledger of claims",
+  loss: "report of loss",
+  plate: "with plate",
+  notebook: "notebook",
+  facing: "facing pages",
+};
+
 export function SailingDirection({ entry, total, heading = "h2" }: { entry: ChartEntry; total: number; heading?: "h1" | "h2" }) {
   const { study } = entry;
   const Heading = heading;
-  const drop = DROPS[(entry.number - 1) % DROPS.length];
-  const head = (
-    <header className="direction-head">
-      <p className="sheetno">Sheet {entry.number} of {total}{entry.status === "failed" ? ", report of loss" : entry.status === "doubtful" ? ", ledger of claims" : ""}</p>
-      <Heading className="direction-title">{study.title}</Heading>
-      <p className="direction-line">{study.line}</p>
-    </header>
-  );
-
-  if (entry.status === "failed") {
-    return (
-      <article className="direction direction-failed" id={entry.slug} data-status={entry.status}>
-        {head}
-        <Particulars entry={entry} strip />
-        <div className="failed-grid">
-          <div className="failed-main">
-            <h3>What failed</h3>
-            <ol className="losses">
-              {study.errata.map((claim, i) => <li key={i}><ClaimRow claim={claim} flag="ED" /></li>)}
-            </ol>
-          </div>
-          <aside className="failed-side">
-            <h3>What it was</h3>
-            {study.built.map((claim, i) => <ClaimRow key={i} claim={claim} flag="ED" />)}
-            <h3>Result</h3>
-            {study.result.map((claim, i) => <ClaimRow key={i} claim={claim} flag="ED" />)}
-            <ClaimRow claim={study.placing} flag="PD" />
-            <Plate entry={entry} />
-            <Source entry={entry} />
-          </aside>
-        </div>
-      </article>
-    );
-  }
-
-  if (entry.status === "doubtful") {
-    return (
-      <article className="direction direction-doubtful" id={entry.slug} data-status={entry.status}>
-        {head}
-        <div className="ledger-grid">
-          <div className="ledger-side">
-            <Particulars entry={entry} />
-            <Plate entry={entry} />
-            <Source entry={entry} />
-          </div>
-          <Ledger entry={entry} />
-        </div>
-      </article>
-    );
-  }
-
+  const form = formFor(entry);
   return (
-    <article className="direction" id={entry.slug} data-status={entry.status} style={{ ["--drop" as string]: `${drop}px` }}>
-      {head}
-      <div className="direction-grid">
-        <Particulars entry={entry} />
-        <div className="wide">
-          <h3>What was built</h3>
-          {study.built.map((claim, i) => <ClaimRow key={i} claim={claim} flag="ED" />)}
-          <h3>Result</h3>
-          {study.result.map((claim, i) => <ClaimRow key={i} claim={claim} flag="ED" />)}
-          <ClaimRow claim={study.placing} flag="PD" />
-        </div>
-        <aside className="marginal">
-          <h3>What failed</h3>
-          {study.errata.map((claim, i) => <ClaimRow key={i} claim={claim} flag="ED" />)}
-          <Plate entry={entry} />
-          <Source entry={entry} />
-        </aside>
+    <article className={`direction form-${form}`} id={entry.slug} data-status={entry.status} data-form={form}>
+      <header className="direction-head">
+        <p className="sheetno">Sheet {entry.number} of {total}, {FORM_NAME[form]}</p>
+        <Heading className="direction-title">{study.title}</Heading>
+        <p className="direction-line">{study.line}</p>
+      </header>
+      <div className="frame">
+        <Rail entry={entry} />
+        <Body entry={entry} form={form} />
       </div>
     </article>
   );

@@ -2,10 +2,10 @@ import Link from "next/link";
 import { cvHeader } from "@/content/cv";
 
 const CORRECTIONS = [
-  { date: "2019 to 2023", text: "Insert: Bachelor of Science in Computer Science, ESPOL." },
-  { date: "Feb to Aug 2022", text: "Insert: Logical Security Intern at Telconet. I built an Angular inventory system for the security operations team." },
-  { date: "Apr 2023 to now", text: "Insert: Tech Lead at Jelou AI. I lead the Workflow Engine Service, an RPA engine with AI nodes, and own the AI Agents microservice." },
-  { date: "May 2023 to now", text: "Insert: Laboratory Technician at ESPOL. I keep the lab environments for the software engineering courses running." },
+  { date: "2019 to 2023", text: "Bachelor of Science in Computer Science, ESPOL." },
+  { date: "Feb to Aug 2022", text: "Logical Security Intern at Telconet. I built an Angular inventory system for the security operations team." },
+  { date: "Apr 2023 to now", text: "Tech Lead at Jelou AI. I lead the Workflow Engine Service, an RPA engine with AI nodes, and own the AI Agents microservice." },
+  { date: "May 2023 to now", text: "Laboratory Technician at ESPOL. I keep the lab environments for the software engineering courses running." },
 ];
 
 export function Corrections({ heading = "h2" }: { heading?: "h1" | "h2" }) {
@@ -13,7 +13,7 @@ export function Corrections({ heading = "h2" }: { heading?: "h1" | "h2" }) {
   return (
     <section id="corrections" className="corrections" aria-labelledby="corrections-h">
       <p className="sheetno">Table of Corrections</p>
-      <Heading id="corrections-h" className="section-title">Four corrections since the first edition</Heading>
+      <Heading id="corrections-h" className="section-title">Where I have worked and studied</Heading>
       <ol className="correction-list">
         {CORRECTIONS.map((c) => (
           <li key={c.date}>

@@ -20,7 +20,7 @@ export default function Home() {
           <IndexToSoundings entries={entries} />
           <section id="directions" aria-labelledby="directions-h">
             <p className="sheetno">Sailing Directions</p>
-            <h2 id="directions-h" className="section-title">What each feature is, what came of it, and what failed</h2>
+            <h2 id="directions-h" className="section-title">The projects, one sheet each</h2>
             {entries.map((entry) => (
               <SailingDirection key={entry.slug} entry={entry} total={entries.length} />
             ))}

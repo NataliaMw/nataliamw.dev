@@ -6,7 +6,7 @@ export function IndexToSoundings({ entries }: { entries: ChartEntry[] }) {
   return (
     <section id="index" className="index" aria-labelledby="index-h">
       <p className="sheetno">Index to Soundings</p>
-      <h2 id="index-h" className="section-title">Nine charted features</h2>
+      <h2 id="index-h" className="section-title">Where each project stands</h2>
       <table>
         <caption className="hide">Symbol, name, year, status and last-surveyed date of each charted feature</caption>
         <thead>
@@ -24,7 +24,7 @@ export function IndexToSoundings({ entries }: { entries: ChartEntry[] }) {
           ))}
         </tbody>
       </table>
-      <p className="note">Shipped: a working artefact exists in the record. Doubtful: the artefact itself has not been confirmed to work. Failed: the record says the aim was missed. PD marks a result that is not on record. ED marks work whose existence or function is unconfirmed.</p>
+      <p className="note">Shipped means a working artefact is in the record. Doubtful means nobody has confirmed it works. Failed means the record says I missed the aim. PD is a result that is not on record, ED a piece of work whose existence or function is unconfirmed.</p>
     </section>
   );
 }
