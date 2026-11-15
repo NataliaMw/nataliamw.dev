@@ -28,7 +28,8 @@ import { reliefProgress } from "./tide.mjs";
 import { dequantiseHeight } from "./height.mjs";
 import { decodeGray16 } from "./png16.mjs";
 
-const REFERENCE_WIDTH = { desktop: 1440, phone: 390 };
+const REFERENCE_WIDTH = { desktop: 1080, phone: 390 };
+const MESH_FROM_PROGRESS = 0.2;
 const MISREG_PX = { aqua: [0, 0], mid: [1.0, -0.7], deep: [-1.3, 1.1] };
 
 export async function loadHeights(url) {
@@ -109,7 +110,7 @@ function toRaw(hex) {
   return new Color(((value >> 16) & 255) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255);
 }
 
-export function createChartScene({ canvas, heights, mode = "desktop", fontFamily = "serif", preserveDrawingBuffer = false, soundings = mode !== "phone" }) {
+export function createChartScene({ canvas, heights, mode = "desktop", fontFamily = "serif", preserveDrawingBuffer = false, soundings = mode !== "phone", plan = false }) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, preserveDrawingBuffer, powerPreference: "high-performance" });
   renderer.outputColorSpace = LinearSRGBColorSpace;
   const scene = new Scene();
@@ -162,7 +163,7 @@ export function createChartScene({ canvas, heights, mode = "desktop", fontFamily
   }
 
   function update() {
-    const p = reliefProgress(state.tide);
+    const p = plan ? 0 : reliefProgress(state.tide);
     state.progress = p;
     uniforms.uTide.value = state.tide;
     uniforms.uRelief.value = p;
@@ -182,7 +183,10 @@ export function createChartScene({ canvas, heights, mode = "desktop", fontFamily
     uniforms.uMisregDeep.value.set(MISREG_PX.deep[0] * perPx, MISREG_PX.deep[1] * perPx);
     for (const entry of marks) {
       const world = lonLatToWorld(entry.feature.lon, entry.feature.lat, REGION, entry.z, p);
-      for (const part of entry.parts) part.mesh.position.set(world[0], world[1], world[2]);
+      for (const part of entry.parts) {
+        part.mesh.visible = p > MESH_FROM_PROGRESS;
+        part.mesh.position.set(world[0], world[1], world[2]);
+      }
       applyTone(entry);
     }
   }

@@ -28,8 +28,31 @@
     "Río Daule": 24,
     "Río Babahoyo": 24
   },
+  "taperRadiusPx": {
+    "river": {
+      "head": 2.2,
+      "mouth": 9
+    },
+    "canal": {
+      "head": 1,
+      "mouth": 3
+    },
+    "stream": {
+      "head": 0.8,
+      "mouth": 2.6
+    },
+    "tidal_channel": {
+      "head": 1.2,
+      "mouth": 4
+    },
+    "riverbank": {
+      "head": 1,
+      "mouth": 2
+    }
+  },
+  "taperReachPx": 150,
   "stats": {
-    "waterFraction": 0.136627197265625,
+    "waterFraction": 0.14947509765625,
     "deepestMetres": 14.938270568847656
   },
   "sources": {
@@ -45,7 +68,7 @@
       "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md"
     }
   },
-  "interpretive": "Channel depths are modelled from distance to the charted bank. Channels narrower than the 256 grid are deepened so they stay visible. Named rivers without charted banks are given an assumed width.",
-  "sha256": "b45cface0c82914592c5a0fdd78f9a6ff6455c3e44656680fd40674750b234f4",
-  "bytes": 109397
+  "interpretive": "Channel depths are modelled from distance to the charted bank. Channels narrower than the 256 grid are deepened so they stay visible. Channels drawn from a centreline taper from a wide mouth to a narrow head with a little wobble; their width is interpretive, not surveyed. Named rivers without charted banks are given an assumed width.",
+  "sha256": "8dd41d0b06818233759b00c17fceaac4b713e84af2e594a45ba81e281051f11b",
+  "bytes": 109780
 }

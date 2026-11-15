@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { REGION, HEIGHT, SOURCES } from "../src/chart/config.mjs";
-import { bakeEstero, DEPTH_MODEL, NAMED_RIVER_WIDTH_PX } from "../src/chart/bake-core.mjs";
+import { bakeEstero, DEPTH_MODEL, NAMED_RIVER_WIDTH_PX, TAPER_RADIUS_PX, TAPER_REACH_PX } from "../src/chart/bake-core.mjs";
 import { encodeGray16 } from "./png16-encode.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -32,9 +32,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     height: HEIGHT,
     depthModel: DEPTH_MODEL,
     namedRiverWidthPx: NAMED_RIVER_WIDTH_PX,
+    taperRadiusPx: TAPER_RADIUS_PX,
+    taperReachPx: TAPER_REACH_PX,
     stats: result.stats,
     sources: { osm: SOURCES.osm, terrain: SOURCES.terrain },
-    interpretive: "Channel depths are modelled from distance to the charted bank. Channels narrower than the 256 grid are deepened so they stay visible. Named rivers without charted banks are given an assumed width.",
+    interpretive: "Channel depths are modelled from distance to the charted bank. Channels narrower than the 256 grid are deepened so they stay visible. Channels drawn from a centreline taper from a wide mouth to a narrow head with a little wobble; their width is interpretive, not surveyed. Named rivers without charted banks are given an assumed width.",
     sha256: createHash("sha256").update(png).digest("hex"),
     bytes: png.length,
   };

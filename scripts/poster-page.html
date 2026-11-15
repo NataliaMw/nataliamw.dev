@@ -11,9 +11,9 @@ canvas { display: block; }
 import { createChartScene, loadHeights } from "/src/chart/scene.mjs";
 await document.fonts.load('64px "Newsreader Caption"');
 const heights = await loadHeights("/public/chart/heightmap-256.png");
-window.renderPoster = async ({ mode, tide, width, height, dpr }) => {
+window.renderPoster = async ({ mode, tide, width, height, dpr, plan }) => {
   const canvas = document.getElementById("c");
-  const scene = createChartScene({ canvas, heights, mode, fontFamily: '"Newsreader Caption"', preserveDrawingBuffer: true });
+  const scene = createChartScene({ canvas, heights, mode, fontFamily: '"Newsreader Caption"', preserveDrawingBuffer: true, plan });
   scene.setSize(width, height, dpr);
   scene.setTide(tide);
   scene.render();

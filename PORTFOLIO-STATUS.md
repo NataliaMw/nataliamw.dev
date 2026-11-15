@@ -1,3 +1,17 @@
+# Portfolio status, 2026-11-14 (round 2)
+
+Round 2 on branch carta-estero-salado-2026-11 answers the blind juror. Screenshots: `docs/review/round-2/`. Open questions moved off the page into `docs/OPEN-QUESTIONS.md`.
+
+- Layout rebuilt: left column (tide buttons, list, legend, cartouche low left), square map, tide staff in its own right gutter with the readout above it.
+- Labels get a collision pass (tested), halos and leader lines; the neatline follows the tilted sheet.
+- Channels taper from mouth to head with wobble instead of one stroke width; shrimp ponds dropped.
+- No-WebGL, reduced motion and phone show a plan poster (low water is a plan with the drying flats tinted), never a tilt.
+- Phone: cartouche above the map, numbered marks, list, Sheets menu with all five pages.
+- Sheets differ by status: wreck report (Kaggriculture), ledger of claims (Brote, Finding Mary), sailing direction (the rest). Brote and Kaggriculture carry insets drawn from their own recorded figures.
+- First load is about 443 KB, still above the 400 KB target.
+
+---
+
 # Portfolio status, 2026-11-14
 
 ## Branch carta-estero-salado-2026-11 (local only, not pushed)

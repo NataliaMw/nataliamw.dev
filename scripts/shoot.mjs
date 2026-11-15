@@ -5,7 +5,7 @@ import { chromium } from "playwright";
 import { CHROMIUM_ARGS, serve } from "../tests/helpers/static-server.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const outDir = path.join(root, "docs", "review", process.argv[2] ?? "round-1");
+const outDir = path.join(root, "docs", "review", process.argv[2] ?? "round-2");
 await mkdir(outDir, { recursive: true });
 const server = await serve(path.join(root, "out"));
 const browser = await chromium.launch({ args: CHROMIUM_ARGS });

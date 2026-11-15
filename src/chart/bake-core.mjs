@@ -3,6 +3,16 @@ import { quantiseHeight } from "./height.mjs";
 
 export const NAMED_RIVER_WIDTH_PX = { "Río Guayas": 36, "Río Daule": 24, "Río Babahoyo": 24 };
 export const LINE_WIDTH_PX = { river: 10, canal: 3, stream: 2, tidal_channel: 3, riverbank: 3 };
+export const TAPER_RADIUS_PX = {
+  river: { head: 2.2, mouth: 9 },
+  canal: { head: 1, mouth: 3 },
+  stream: { head: 0.8, mouth: 2.6 },
+  tidal_channel: { head: 1.2, mouth: 4 },
+  riverbank: { head: 1, mouth: 2 },
+};
+export const TAPER_REACH_PX = 150;
+export const WIDTH_WOBBLE = 0.3;
+export const MIN_UNTYPED_WATER_AREA_PX = 600;
 const KEPT_WATER = new Set([null, "river", "lake", "yes"]);
 
 export function lonToTileX(lon, zoom) {
@@ -90,6 +100,27 @@ export function drawLine(mask, size, a, b, width, value) {
   }
 }
 
+export function taperedRadius(kind, distanceToOpenPx, wobble) {
+  const { head, mouth } = TAPER_RADIUS_PX[kind];
+  const base = head + (mouth - head) * Math.exp(-distanceToOpenPx / TAPER_REACH_PX);
+  return Math.max(0.6, base * (1 + WIDTH_WOBBLE * wobble));
+}
+
+export function drawTaperedLine(mask, size, a, b, radiusAt, value) {
+  const steps = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])));
+  for (let i = 0; i <= steps; i += 1) {
+    const x = a[0] + ((b[0] - a[0]) * i) / steps;
+    const y = a[1] + ((b[1] - a[1]) * i) / steps;
+    stamp(mask, size, x, y, radiusAt(x, y), value);
+  }
+}
+
+export function ringArea(ring) {
+  let sum = 0;
+  for (let i = 0; i < ring.length - 1; i += 1) sum += ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1];
+  return Math.abs(sum) / 2;
+}
+
 export function fillRing(mask, size, ring, value) {
   const ys = ring.map((p) => p[1]);
   const top = Math.max(0, Math.floor(Math.min(...ys)));
@@ -173,12 +204,30 @@ export function buildWaterMask(ways, region) {
   for (let i = 0; i < water.length; i += 1) if (label[i] && votes[label[i]] > 0) water[i] = 1;
   for (const way of ways.filter((w) => w.kind === "water" && KEPT_WATER.has(w.water))) {
     const ring = way.points.map(([lon, lat]) => projectToWork(lon, lat, region));
-    if (ring.length > 3) fillRing(water, size, ring, 1);
+    if (ring.length <= 3) continue;
+    const named = way.water === "river" || way.water === "lake" || Boolean(way.name);
+    if (!named && ringArea(ring) < MIN_UNTYPED_WATER_AREA_PX) continue;
+    fillRing(water, size, ring, 1);
   }
-  for (const way of ways.filter((w) => w.kind in LINE_WIDTH_PX)) {
-    const width = NAMED_RIVER_WIDTH_PX[way.name] ?? LINE_WIDTH_PX[way.kind];
+  const toOpen = chamferDistance(water, size);
+  const wobbleField = makeValueNoise(4401, 96);
+  const sample = (x, y) => {
+    const ix = Math.min(size - 1, Math.max(0, Math.round(x)));
+    const iy = Math.min(size - 1, Math.max(0, Math.round(y)));
+    return { d: toOpen[iy * size + ix], wobble: wobbleField(ix / size, iy / size) };
+  };
+  const lines = ways.filter((w) => w.kind in LINE_WIDTH_PX);
+  lines.sort((p, q) => (NAMED_RIVER_WIDTH_PX[q.name] ?? 0) - (NAMED_RIVER_WIDTH_PX[p.name] ?? 0));
+  for (const way of lines) {
     const pts = way.points.map(([lon, lat]) => projectToWork(lon, lat, region));
-    for (let i = 1; i < pts.length; i += 1) drawLine(water, size, pts[i - 1], pts[i], width, 1);
+    const fixed = NAMED_RIVER_WIDTH_PX[way.name];
+    const radiusAt = fixed
+      ? () => fixed / 2
+      : (x, y) => {
+          const { d, wobble } = sample(x, y);
+          return taperedRadius(way.kind, d, wobble);
+        };
+    for (let i = 1; i < pts.length; i += 1) drawTaperedLine(water, size, pts[i - 1], pts[i], radiusAt, 1);
   }
   return water;
 }

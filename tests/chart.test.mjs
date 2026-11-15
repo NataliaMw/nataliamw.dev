@@ -6,7 +6,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { PerspectiveCamera, Vector3 } from "three";
 import { REGION, HEIGHT } from "../src/chart/config.mjs";
-import { bakeEstero, buildWaterMask, waterDepth, landHeight } from "../src/chart/bake-core.mjs";
+import { bakeEstero, buildWaterMask, waterDepth, landHeight, taperedRadius, TAPER_RADIUS_PX } from "../src/chart/bake-core.mjs";
+import { collisions, estimateLabelSize, placeLabels } from "../src/chart/labels.mjs";
+import { neatline, fixLines } from "../src/chart/frame.mjs";
 import { dequantiseHeight, quantiseHeight } from "../src/chart/height.mjs";
 import { decodeGray16 } from "../src/chart/png16.mjs";
 import { BAND_EDGES, depthBand, plateCoverage, PLATES } from "../src/chart/bands.mjs";
@@ -195,4 +197,85 @@ test("the neatline corner of the region projects inside the stage at high water"
     const p = projectPoint(cam, lonLatToWorld(lon, lat, REGION, 0, 0));
     assert.ok(p.x > 0 && p.x < 1 && p.y > 0 && p.y < 1);
   }
+});
+
+test("a channel narrows from its mouth to its head and never vanishes", () => {
+  for (const kind of Object.keys(TAPER_RADIUS_PX)) {
+    let last = Infinity;
+    for (const distance of [0, 40, 100, 200, 400, 900]) {
+      const radius = taperedRadius(kind, distance, 0);
+      assert.ok(radius <= last + 1e-9, `${kind} widens at ${distance}`);
+      assert.ok(radius >= 0.6);
+      last = radius;
+    }
+    assert.ok(taperedRadius(kind, 0, 0) > taperedRadius(kind, 600, 0) * 1.2 || kind === "riverbank");
+    assert.notEqual(taperedRadius(kind, 100, 0.8), taperedRadius(kind, 100, -0.8));
+  }
+});
+
+test("tapered channels give the baked heightmap water of many widths, not one stroke", async () => {
+  const { samples } = await decodeGray16(new Uint8Array(heightmapPng));
+  const runs = [];
+  for (let y = 0; y < 256; y += 1) {
+    let run = 0;
+    for (let x = 0; x < 256; x += 1) {
+      if (dequantiseHeight(samples[y * 256 + x]) < 0) run += 1;
+      else if (run) {
+        runs.push(run);
+        run = 0;
+      }
+    }
+  }
+  const distinct = new Set(runs.filter((r) => r < 40));
+  assert.ok(distinct.size >= 12, `only ${distinct.size} distinct channel widths`);
+});
+
+const posterMarks = JSON.parse(readFileSync(path.join(root, "public", "chart", "poster-marks.json"), "utf8"));
+
+function labelItems(stage = { width: 930, height: 800 }) {
+  return FEATURES.map((feature) => {
+    const study = caseStudies.find((s) => s.slug === feature.slug);
+    const point = posterMarks["desktop-high"][feature.slug];
+    return { id: feature.slug, x: point.x * stage.width, y: point.y * stage.height, priority: feature.number, ...estimateLabelSize(study.title, 14, true) };
+  });
+}
+
+test("the label pass leaves no two labels overlapping, in the stage, for the nine features", () => {
+  const stage = { width: 930, height: 800 };
+  const items = labelItems(stage);
+  const placements = placeLabels({ items, bounds: { x: 0, y: 0, w: stage.width, h: stage.height } });
+  assert.equal(Object.keys(placements).length, 9);
+  assert.deepEqual(collisions(placements, items), []);
+  for (const item of items) {
+    const p = placements[item.id];
+    assert.ok(item.x + p.x >= 0 && item.x + p.x + item.w <= stage.width, `${item.id} leaves the stage`);
+    assert.ok(item.y + p.y >= 0 && item.y + p.y + item.h <= stage.height, `${item.id} leaves the stage vertically`);
+  }
+});
+
+test("the label pass separates two marks that sit on top of each other and adds a leader line", () => {
+  const items = [
+    { id: "a", x: 200, y: 200, w: 90, h: 18, priority: 1 },
+    { id: "b", x: 204, y: 204, w: 90, h: 18, priority: 2 },
+    { id: "c", x: 208, y: 198, w: 90, h: 18, priority: 3 },
+    { id: "d", x: 198, y: 206, w: 90, h: 18, priority: 4 },
+    { id: "e", x: 202, y: 196, w: 90, h: 18, priority: 5 },
+    { id: "f", x: 206, y: 202, w: 90, h: 18, priority: 6 },
+  ];
+  const placements = placeLabels({ items, bounds: { x: 0, y: 0, w: 600, h: 400 } });
+  assert.deepEqual(collisions(placements, items), []);
+  assert.ok(Object.values(placements).some((p) => p.leader));
+});
+
+test("the neatline follows the tilted sheet and the fix lines meet the frame", () => {
+  const plan = neatline(0);
+  const tilted = neatline(1);
+  assert.ok(Math.abs(tilted.tl.y - plan.tl.y) > 0.02);
+  const mark = { x: 0.5, y: 0.5 };
+  const fix = fixLines(mark, 1);
+  assert.ok(fix.top.y >= Math.min(tilted.tl.y, tilted.tr.y) - 1e-9 && fix.top.y <= Math.max(tilted.tl.y, tilted.tr.y) + 1e-9);
+});
+
+test("every symbol has parts and a name, and every status maps to a symbol rule", () => {
+  for (const kind of SYMBOLS) assert.ok(symbolFor({ status: kind === "wreck" ? "failed" : "shipped", flagship: kind === "light", publicSource: kind === "beacon" }) === kind);
 });

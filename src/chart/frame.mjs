@@ -1,18 +1,20 @@
 import { REGION } from "./config.mjs";
 import { cameraAt, lonLatToWorld, projectPoint } from "./camera.mjs";
 
-function corner(lon, lat) {
-  const camera = cameraAt(0, "desktop");
-  const p = projectPoint(camera, lonLatToWorld(lon, lat, REGION, 0, 0));
+export const EDGE_HEIGHT_METRES = 3.8;
+
+function corner(lon, lat, progress) {
+  const camera = cameraAt(progress, "desktop");
+  const p = projectPoint(camera, lonLatToWorld(lon, lat, REGION, EDGE_HEIGHT_METRES, progress));
   return { x: p.x, y: p.y };
 }
 
-export function neatline() {
+export function neatline(progress = 0) {
   return {
-    tl: corner(REGION.west, REGION.north),
-    tr: corner(REGION.east, REGION.north),
-    bl: corner(REGION.west, REGION.south),
-    br: corner(REGION.east, REGION.south),
+    tl: corner(REGION.west, REGION.north, progress),
+    tr: corner(REGION.east, REGION.north, progress),
+    bl: corner(REGION.west, REGION.south, progress),
+    br: corner(REGION.east, REGION.south, progress),
   };
 }
 
@@ -26,8 +28,8 @@ export function formatDegrees(value, axis) {
   return `${degrees}°${String(minutes).padStart(2, "0")}′${hemisphere}`;
 }
 
-export function graticule(step = 0.05) {
-  const frame = neatline();
+export function graticule(step = 0.05, progress = 0) {
+  const frame = neatline(progress);
   const lons = [];
   const lats = [];
   for (let lon = Math.ceil(REGION.west / step) * step; lon < REGION.east - 1e-9; lon += step) lons.push(Number(lon.toFixed(4)));
@@ -40,9 +42,10 @@ export function graticule(step = 0.05) {
   };
 }
 
-export function fixLines(markHigh) {
-  const frame = neatline();
-  const top = lerpPoint(frame.tl, frame.tr, (markHigh.x - frame.tl.x) / (frame.tr.x - frame.tl.x));
-  const left = lerpPoint(frame.tl, frame.bl, (markHigh.y - frame.tl.y) / (frame.bl.y - frame.tl.y));
-  return { top: { x: markHigh.x, y: top.y }, left: { x: left.x, y: markHigh.y } };
+export function fixLines(markPlan, progress = 0) {
+  const plan = neatline(0);
+  const frame = neatline(progress);
+  const u = (markPlan.x - plan.tl.x) / (plan.tr.x - plan.tl.x);
+  const v = (markPlan.y - plan.tl.y) / (plan.bl.y - plan.tl.y);
+  return { top: lerpPoint(frame.tl, frame.tr, u), left: lerpPoint(frame.tl, frame.bl, v) };
 }

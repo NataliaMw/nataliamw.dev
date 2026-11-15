@@ -3,8 +3,8 @@ export const RELIEF_Y = 0.2;
 export const HEIGHT_CAP_METRES = 14;
 
 const LAYOUTS = {
-  desktop: { aspect: 1.6, mapHeight: 0.8, shiftX: 0.5, shiftY: 0.0, fov: 30 },
-  phone: { aspect: 0.78, mapHeight: 0.62, shiftX: 0, shiftY: 0.32, fov: 30 },
+  desktop: { aspect: 1.16, mapHeight: 0.88, shiftX: 0, shiftY: 0, fov: 30 },
+  phone: { aspect: 1, mapHeight: 0.9, shiftX: 0, shiftY: 0, fov: 30 },
 };
 
 export function layoutFor(mode) {
@@ -23,7 +23,7 @@ export function cameraAt(progress, mode = "desktop") {
   const elevation = rad(lerp(84, 41, ease(p)));
   const yaw = rad(lerp(0, -YAW_LIMIT_DEG + 2, ease(p)));
   const visibleHeight = PLANE / layout.mapHeight;
-  const distance = (visibleHeight / (2 * Math.tan(rad(layout.fov) / 2))) * lerp(1, 1.1, ease(p));
+  const distance = (visibleHeight / (2 * Math.tan(rad(layout.fov) / 2))) * lerp(1, 0.94, ease(p));
   const target = [0, 0, lerp(0, 4, ease(p))];
   const position = [
     target[0] + distance * Math.cos(elevation) * Math.sin(-yaw),

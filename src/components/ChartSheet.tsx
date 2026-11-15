@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { TIDE } from "@/chart/config.mjs";
 import { fixLines, graticule, neatline } from "@/chart/frame.mjs";
+import { placeLabels } from "@/chart/labels.mjs";
 import type { SceneApi } from "@/chart/scene.mjs";
 import { SYMBOL_NAMES } from "@/chart/symbols.mjs";
 import {
@@ -11,22 +12,19 @@ import {
   HIGH_WATER_METRES,
   LOW_WATER_METRES,
   parseTideHash,
+  reliefProgress,
   stateMetres,
   stepTide,
   tideLabel,
   tideState,
 } from "@/chart/tide.mjs";
-import type { ChartEntry } from "@/lib/chart-data";
-import { SailingDirection } from "./SailingDirection";
+import type { ClientEntry } from "@/lib/chart-data";
 import { Symbol } from "./Symbol";
 
 const pct = (value: number) => `${(value * 100).toFixed(2)}%`;
-const FRAME = neatline();
-const GRATICULE = graticule();
-const MAJOR_TICKS = Array.from({ length: 41 }, (_, i) => i / 10);
+const RELIEF_VISIBLE_FROM = 0.2;
 
 function TideStaff({ tide, onChange }: { tide: number; onChange: (metres: number) => void }) {
-  const ref = useRef<HTMLDivElement>(null);
   const fromPointer = (event: PointerEvent<HTMLDivElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
     const fraction = Math.min(1, Math.max(0, (event.clientY - box.top) / box.height));
@@ -45,44 +43,58 @@ function TideStaff({ tide, onChange }: { tide: number; onChange: (metres: number
       onChange(TIDE.maxMetres);
     }
   };
-  const top = ((TIDE.maxMetres - tide) / (TIDE.maxMetres - TIDE.minMetres)) * 100;
+  const span = TIDE.maxMetres - TIDE.minMetres;
+  const top = ((TIDE.maxMetres - tide) / span) * 100;
+  const bandCount = span * 5;
   return (
-    <div
-      ref={ref}
-      className="staff"
-      role="slider"
-      tabIndex={0}
-      aria-label="Tide staff"
-      aria-orientation="vertical"
-      aria-valuemin={TIDE.minMetres}
-      aria-valuemax={TIDE.maxMetres}
-      aria-valuenow={Number(tide.toFixed(1))}
-      aria-valuetext={`${tideLabel(tide)} above staff zero, ${tideState(tide)} water`}
-      onKeyDown={onKeyDown}
-      onPointerDown={(event) => {
-        event.currentTarget.setPointerCapture(event.pointerId);
-        fromPointer(event);
-      }}
-      onPointerMove={(event) => event.buttons === 1 && fromPointer(event)}
-    >
-      <svg className="staff-scale" viewBox="0 0 40 400" preserveAspectRatio="none" aria-hidden="true">
-        {MAJOR_TICKS.map((m) => {
-          const y = ((TIDE.maxMetres - m) / (TIDE.maxMetres - TIDE.minMetres)) * 400;
-          const whole = Number.isInteger(m);
-          const half = Math.abs(m * 2 - Math.round(m * 2)) < 1e-9;
-          return <line key={m} x1={40} x2={whole ? 12 : half ? 22 : 30} y1={y} y2={y} vectorEffect="non-scaling-stroke" />;
-        })}
-        <line x1={40} x2={40} y1={0} y2={400} vectorEffect="non-scaling-stroke" />
-      </svg>
-      {[0, 1, 2, 3, 4].map((m) => (
-        <span key={m} className="staff-num" style={{ top: `${((TIDE.maxMetres - m) / (TIDE.maxMetres - TIDE.minMetres)) * 100}%` }} aria-hidden="true">{m}</span>
-      ))}
-      <span className="staff-float" style={{ top: `${top}%` }} aria-hidden="true"><span>{tideLabel(tide)}</span></span>
+    <div className="staff-col">
+      <p className="staff-readout num" aria-hidden="true">{tideLabel(tide)}</p>
+      <div
+        className="staff"
+        role="slider"
+        tabIndex={0}
+        aria-label="Tide staff"
+        aria-orientation="vertical"
+        aria-valuemin={TIDE.minMetres}
+        aria-valuemax={TIDE.maxMetres}
+        aria-valuenow={Number(tide.toFixed(1))}
+        aria-valuetext={`${tideLabel(tide)} above staff zero, ${tideState(tide)} water`}
+        onKeyDown={onKeyDown}
+        onPointerDown={(event) => {
+          event.currentTarget.setPointerCapture(event.pointerId);
+          fromPointer(event);
+        }}
+        onPointerMove={(event) => event.buttons === 1 && fromPointer(event)}
+      >
+        <div className="staff-board" aria-hidden="true">
+          {Array.from({ length: bandCount }, (_, i) => (
+            <span key={i} className="staff-band" data-ink={i % 2 === 0} style={{ top: `${(i / bandCount) * 100}%`, height: `${100 / bandCount}%` }} />
+          ))}
+        </div>
+        {[0, 1, 2, 3, 4].map((m) => (
+          <span key={m} className="staff-num" style={{ top: `${((TIDE.maxMetres - m) / span) * 100}%` }} aria-hidden="true">{m}</span>
+        ))}
+        <span className="staff-float" style={{ top: `${top}%` }} aria-hidden="true" />
+      </div>
+      <p className="staff-foot" aria-hidden="true">metres above staff zero</p>
     </div>
   );
 }
 
-export function ChartSheet({ entries }: { entries: ChartEntry[] }) {
+function panelHtml(slug: string) {
+  const article = document.getElementById(slug);
+  return article ? article.outerHTML.replace(`id="${slug}"`, "") : "";
+}
+
+function viewCaption(live: boolean, relief: number, tide: number) {
+  const state = tideState(tide);
+  if (live && relief > RELIEF_VISIBLE_FROM) return `Relief at ${tideLabel(tide)}. Vertical scale exaggerated about 45 times.`;
+  return state === "low"
+    ? `Plan at low water, ${tideLabel(tide)}. Flats that dry are tinted paper; only the channels hold water.`
+    : `Plan at high water, ${tideLabel(tide)}. The flats are covered and the channels run full.`;
+}
+
+export function ChartSheet({ entries }: { entries: ClientEntry[] }) {
   const [tide, setTideState] = useState<number>(HIGH_WATER_METRES);
   const [open, setOpen] = useState<string | null>(null);
   const [active, setActive] = useState<string | null>(null);
@@ -95,9 +107,14 @@ export function ChartSheet({ entries }: { entries: ChartEntry[] }) {
   const userSet = useRef(false);
   const opener = useRef<HTMLElement | null>(null);
   const panelRef = useRef<HTMLElement>(null);
-  const labelRefs = useRef<Record<string, HTMLLIElement | null>>({});
+  const markRefs = useRef<Record<string, HTMLLIElement | null>>({});
   const total = entries.length;
   const state = tideState(tide);
+  const relief = reliefProgress(tide);
+  const showsRelief = live && relief > RELIEF_VISIBLE_FROM;
+  const shownProgress = live ? Math.round(relief * 50) / 50 : 0;
+  const FRAME = useMemo(() => neatline(shownProgress), [shownProgress]);
+  const GRATICULE = useMemo(() => graticule(0.05, shownProgress), [shownProgress]);
 
   const setTide = useCallback((metres: number, fromUser: boolean) => {
     const value = clampTide(metres);
@@ -142,6 +159,42 @@ export function ChartSheet({ entries }: { entries: ChartEntry[] }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const layoutLabels = useCallback(() => {
+    const stage = stageRef.current;
+    if (!stage || !window.matchMedia("(min-width: 761px)").matches) return;
+    const box = stage.getBoundingClientRect();
+    if (box.width === 0) return;
+    const scene = sceneRef.current;
+    const items = entries.flatMap((entry) => {
+      const el = markRefs.current[entry.slug];
+      const label = el?.querySelector<HTMLElement>(".mark-label");
+      if (!el || !label) return [];
+      const point = scene ? scene.project(entry.slug) : entry.marks.desktop;
+      return [{ id: entry.slug, x: point.x * box.width, y: point.y * box.height, w: label.offsetWidth, h: label.offsetHeight, priority: entry.number }];
+    });
+    const placements = placeLabels({ items, bounds: { x: 0, y: 0, w: box.width, h: box.height } });
+    for (const [slug, place] of Object.entries(placements)) {
+      const el = markRefs.current[slug];
+      if (!el) continue;
+      el.style.setProperty("--ox", `${place.x.toFixed(1)}px`);
+      el.style.setProperty("--oy", `${place.y.toFixed(1)}px`);
+      el.style.setProperty("--lw", place.leader ? `${place.leader.length.toFixed(1)}px` : "0px");
+      el.style.setProperty("--la", place.leader ? `${place.leader.angle.toFixed(3)}rad` : "0rad");
+    }
+  }, [entries]);
+
+  const paintMarks = useCallback(() => {
+    const scene = sceneRef.current;
+    if (!scene) return;
+    for (const [slug, point] of Object.entries(scene.projectAll())) {
+      const el = markRefs.current[slug];
+      if (el) {
+        el.style.setProperty("--lx", pct(point.x));
+        el.style.setProperty("--ly", pct(point.y));
+      }
+    }
+  }, []);
+
   useEffect(() => {
     const wide = window.matchMedia("(min-width: 761px)");
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -165,7 +218,8 @@ export function ChartSheet({ entries }: { entries: ChartEntry[] }) {
           const box = stage.getBoundingClientRect();
           scene.setSize(box.width, box.height, Math.min(2, window.devicePixelRatio || 1));
           scene.render();
-          paintLabels();
+          paintMarks();
+          layoutLabels();
         };
         observer = new ResizeObserver(size);
         observer.observe(stage);
@@ -179,19 +233,6 @@ export function ChartSheet({ entries }: { entries: ChartEntry[] }) {
         sceneRef.current = null;
       }
     };
-    const paintLabels = () => {
-      const scene = sceneRef.current;
-      if (!scene) return;
-      const all = scene.projectAll();
-      for (const [slug, point] of Object.entries(all)) {
-        const el = labelRefs.current[slug];
-        if (el) {
-          el.style.setProperty("--lx", pct(point.x));
-          el.style.setProperty("--ly", pct(point.y));
-        }
-      }
-    };
-    (window as unknown as { __paintLabels: () => void }).__paintLabels = paintLabels;
     const idle = (window as unknown as { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
     const handle = idle ? idle(start) : window.setTimeout(start, 400);
     return () => {
@@ -201,7 +242,7 @@ export function ChartSheet({ entries }: { entries: ChartEntry[] }) {
       sceneRef.current?.dispose();
       sceneRef.current = null;
     };
-  }, []);
+  }, [layoutLabels, paintMarks]);
 
   useEffect(() => {
     const scene = sceneRef.current;
@@ -210,10 +251,22 @@ export function ChartSheet({ entries }: { entries: ChartEntry[] }) {
     scene.setHover(active);
     const frame = requestAnimationFrame(() => {
       scene.render();
-      (window as unknown as { __paintLabels?: () => void }).__paintLabels?.();
+      paintMarks();
+      layoutLabels();
     });
     return () => cancelAnimationFrame(frame);
-  }, [tide, active, live]);
+  }, [tide, active, live, paintMarks, layoutLabels]);
+
+  useEffect(() => {
+    const fonts = document.fonts?.ready;
+    let cancelled = false;
+    (fonts ?? Promise.resolve()).then(() => !cancelled && layoutLabels());
+    window.addEventListener("resize", layoutLabels);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("resize", layoutLabels);
+    };
+  }, [layoutLabels]);
 
   useEffect(() => {
     if (!open) return;
@@ -241,47 +294,63 @@ export function ChartSheet({ entries }: { entries: ChartEntry[] }) {
   }
 
   const activeEntry = entries.find((e) => e.slug === active);
-  const fix = activeEntry ? fixLines(activeEntry.marks["desktop-high"]) : null;
-  const markNow = activeEntry
-    ? live && sceneRef.current
-      ? sceneRef.current.project(activeEntry.slug)
-      : activeEntry.marks[`desktop-${state}`]
-    : null;
-  const featureList = (where: string) => (
-    <ol className={`feature-list ${where}`}>
-      {entries.map((entry) => (
-        <li key={entry.slug}>
-          <a href={`#${entry.slug}`} tabIndex={where === "in-stage" ? -1 : 0} onClick={(event) => { event.preventDefault(); opener.current = event.currentTarget; setOpen(entry.slug); }}>
-            <span className="num">{entry.number}</span>
-            <Symbol kind={entry.symbol} size={18} />
-            <span className="feature-name">{entry.study.title}</span>
-            <span className="feature-status">{entry.statusLabel}{entry.abbreviations.length > 0 && <> <b className="flag">{entry.abbreviations.join(" ")}</b></>}</span>
-          </a>
-        </li>
-      ))}
-    </ol>
-  );
+  const fix = activeEntry ? fixLines(activeEntry.marks.desktop, shownProgress) : null;
+  const markNow = activeEntry ? (live && sceneRef.current ? sceneRef.current.project(activeEntry.slug) : activeEntry.marks.desktop) : null;
 
   const openEntry = entries.find((e) => e.slug === open);
 
   return (
     <section ref={wrapRef} className="chart-wrap" aria-label="Chart No. 1, Estero Salado" data-live={live}>
       <div className="chart-sticky">
-        <div className="chart-bar">
-          <div className="tide-buttons" role="group" aria-label="Water level">
-            <button type="button" aria-pressed={state === "high"} onClick={() => setTide(stateMetres("high"), true)}>High water</button>
-            <button type="button" aria-pressed={state === "low"} onClick={() => setTide(stateMetres("low"), true)}>Low water</button>
+        <div className="chart-left">
+          <div className="cartouche">
+            <p className="cartouche-chart">Chart No. 1</p>
+            <p className="cartouche-title"><i>Estero Salado</i>, Guayaquil</p>
+            <h1 className="cartouche-name">Natalia Mawyin</h1>
+            <p className="cartouche-line" lang="es">Ingeniera de IA. De Guayaquil.</p>
+            <p className="cartouche-line" lang="en">AI engineer. From Guayaquil.</p>
+            <p className="cartouche-edition">Edition of November 2026. Not for navigation.</p>
           </div>
-          <p className="tide-readout num" aria-live="polite">{tideLabel(tide)} on the staff</p>
+
+          <div className="chart-bar">
+            <div className="tide-buttons" role="group" aria-label="Water level">
+              <button type="button" aria-pressed={state === "high"} onClick={() => setTide(stateMetres("high"), true)}>High water</button>
+              <button type="button" aria-pressed={state === "low"} onClick={() => setTide(stateMetres("low"), true)}>Low water</button>
+            </div>
+            <p className="tide-readout num" aria-live="polite">{tideLabel(tide)} on the staff</p>
+          </div>
+
+          <ol className="feature-list">
+            {entries.map((entry) => (
+              <li key={entry.slug}>
+                <a href={`#${entry.slug}`} onClick={(event) => { event.preventDefault(); opener.current = event.currentTarget; setOpen(entry.slug); }}>
+                  <span className="num">{entry.number}</span>
+                  <Symbol kind={entry.symbol} size={18} />
+                  <span className="feature-name">{entry.title}</span>
+                  <span className="feature-status">{entry.statusLabel}{entry.abbreviations.length > 0 && <> <b className="flag">{entry.abbreviations.join(" ")}</b></>}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+
+          <div className="legend">
+            <ul>
+              {(["light", "beacon", "buoy", "wreck"] as const).map((kind) => (
+                <li key={kind}><Symbol kind={kind} size={18} /><span>{SYMBOL_NAMES[kind].replace(/ \(.*$/, "")}</span></li>
+              ))}
+            </ul>
+            <p className="legend-abbr"><b className="plain-b">PD</b> position doubtful. <b className="plain-b">ED</b> existence doubtful.</p>
+          </div>
         </div>
-        <div ref={stageRef} className="stage" data-state={state} data-live={live}>
+
+        <div ref={stageRef} className="stage" data-state={state} data-live={live} data-relief={showsRelief}>
           <picture className="poster poster-high">
             <source media="(max-width: 760px)" srcSet="/chart/poster-phone-high.webp" type="image/webp" />
-            <img src="/chart/poster-desktop-high.webp" width={2400} height={1500} alt="Chart of the Estero Salado at high water, channels flooded in aqua and blue washes." fetchPriority="high" />
+            <img src="/chart/poster-desktop-high.webp" width={1500} height={1293} alt="Plan of the Estero Salado at high water: channels flooded in aqua and blue washes, soundings in small figures." fetchPriority="high" />
           </picture>
           <picture className="poster poster-low">
             <source media="(max-width: 760px)" srcSet="/chart/poster-phone-low.webp" type="image/webp" />
-            <img src={state === "low" || tide < HIGH_WATER_METRES - 0.3 ? "/chart/poster-desktop-low.webp" : undefined} width={2400} height={1500} alt="Relief of the Estero Salado at low water, channels cut below the flats." loading="lazy" />
+            <img src={state === "low" || tide < HIGH_WATER_METRES - 0.3 ? "/chart/poster-desktop-low.webp" : undefined} width={1500} height={1293} alt="Plan of the Estero Salado at low water: the flats stand dry and only the channels hold water." loading="lazy" />
           </picture>
           <canvas ref={canvasRef} className="live" aria-hidden="true" />
 
@@ -315,29 +384,6 @@ export function ChartSheet({ entries }: { entries: ChartEntry[] }) {
             )}
           </svg>
 
-          <div className="cartouche">
-            <p className="cartouche-chart">Chart No. 1</p>
-            <p className="cartouche-title"><i>Estero Salado</i>, Guayaquil</p>
-            <h1 className="cartouche-name">Natalia Mawyin</h1>
-            <p className="cartouche-line" lang="es">Ingeniera de IA, y pintora. De Guayaquil.</p>
-            <p className="cartouche-line" lang="en">AI engineer, and painter. From Guayaquil.</p>
-            <p className="cartouche-edition">Edition of November 2026</p>
-          </div>
-
-          <div className="legend">
-            <p className="legend-head">Charted features</p>
-            <ul>
-              {(["light", "beacon", "buoy", "wreck"] as const).map((kind) => (
-                <li key={kind}><Symbol kind={kind} size={18} /><span>{SYMBOL_NAMES[kind].replace(/ \(.*$/, "")}</span></li>
-              ))}
-            </ul>
-            <p className="legend-abbr"><b className="plain-b">PD</b> position doubtful. <b className="plain-b">ED</b> existence doubtful.</p>
-            <p className="legend-warn">Not for navigation. Depths are modelled, not surveyed.</p>
-            <p className="legend-scale">Heights and depths in metres above an assumed staff zero. Vertical scale exaggerated about 45 times.</p>
-          </div>
-
-          {featureList("in-stage")}
-
           <ol className="marks" onKeyDown={(event) => {
             const target = (event.target as HTMLElement).closest("[data-feature]");
             if (target) moveFocus(event, target.getAttribute("data-feature") ?? "");
@@ -345,21 +391,19 @@ export function ChartSheet({ entries }: { entries: ChartEntry[] }) {
             {entries.map((entry) => (
               <li
                 key={entry.slug}
-                ref={(el) => { labelRefs.current[entry.slug] = el; }}
+                ref={(el) => { markRefs.current[entry.slug] = el; }}
                 className="mark"
-                data-side={entry.label.side}
                 data-active={active === entry.slug}
                 data-status={entry.status}
                 style={{
-                  ["--xd" as string]: pct(entry.marks["desktop-high"].x),
-                  ["--yd" as string]: pct(entry.marks["desktop-high"].y),
-                  ["--xdl" as string]: pct(entry.marks["desktop-low"].x),
-                  ["--ydl" as string]: pct(entry.marks["desktop-low"].y),
-                  ["--xp" as string]: pct(entry.marks["phone-high"].x),
-                  ["--yp" as string]: pct(entry.marks["phone-high"].y),
-                  ["--xpl" as string]: pct(entry.marks["phone-low"].x),
-                  ["--ypl" as string]: pct(entry.marks["phone-low"].y),
-                  ["--dy" as string]: `${entry.label.dy}px`,
+                  ["--xd" as string]: pct(entry.marks.desktop.x),
+                  ["--yd" as string]: pct(entry.marks.desktop.y),
+                  ["--xp" as string]: pct(entry.marks.phone.x),
+                  ["--yp" as string]: pct(entry.marks.phone.y),
+                  ["--ox" as string]: `${entry.label.x}cqw`,
+                  ["--oy" as string]: `${entry.label.y}cqw`,
+                  ["--lw" as string]: entry.label.leader ? `${entry.label.leader.length}cqw` : "0px",
+                  ["--la" as string]: `${entry.label.leader?.angle ?? 0}rad`,
                 }}
               >
                 <a
@@ -367,7 +411,7 @@ export function ChartSheet({ entries }: { entries: ChartEntry[] }) {
                   data-feature={entry.slug}
                   tabIndex={(roving ?? entries[0].slug) === entry.slug ? 0 : -1}
                   aria-haspopup="dialog"
-                  aria-label={`${entry.study.title}. ${entry.symbol}, ${entry.statusLabel.toLowerCase()}${entry.abbreviations.length ? `, ${entry.abbreviations.join(" and ")}` : ""}. Sheet ${entry.number} of ${total}.`}
+                  aria-label={`${entry.title}. ${entry.symbol}, ${entry.statusLabel.toLowerCase()}${entry.abbreviations.length ? `, ${entry.abbreviations.join(" and ")}` : ""}. Sheet ${entry.number} of ${total}.`}
                   onMouseEnter={() => setActive(entry.slug)}
                   onMouseLeave={() => setActive(null)}
                   onFocus={() => { setActive(entry.slug); setRoving(entry.slug); }}
@@ -379,28 +423,30 @@ export function ChartSheet({ entries }: { entries: ChartEntry[] }) {
                   }}
                 >
                   <span className={`ring${entry.abbreviations.length ? " ring-doubtful" : ""}`} />
-                  <span className="mark-label"><i>{entry.study.title}</i>{entry.abbreviations.length > 0 && <small>{entry.abbreviations.join(" ")}</small>}</span>
+                  <span className="mark-symbol"><Symbol kind={entry.symbol} size={20} /></span>
                   <span className="mark-num num">{entry.number}</span>
+                  <span className="leader" />
+                  <span className="mark-label"><i>{entry.title}</i>{entry.abbreviations.length > 0 && <small>{entry.abbreviations.join(" ")}</small>}</span>
                 </a>
               </li>
             ))}
           </ol>
 
-          <TideStaff tide={tide} onChange={(m) => setTide(m, true)} />
+          <p className="view-caption">{viewCaption(live, relief, tide)}</p>
         </div>
-        {featureList("below-stage")}
 
+        <TideStaff tide={tide} onChange={(m) => setTide(m, true)} />
       </div>
 
       {openEntry && (
         <>
           <div className="scrim" onClick={closePanel} aria-hidden="true" />
-          <aside ref={panelRef} className="panel" role="dialog" aria-modal="false" aria-label={`Sailing Direction: ${openEntry.study.title}`} tabIndex={-1}>
+          <aside ref={panelRef} className="panel" role="dialog" aria-modal="false" aria-label={`Sailing Direction: ${openEntry.title}`} tabIndex={-1}>
             <div className="panel-bar">
               <a href={`/work/${openEntry.slug}/`}>Open as a page</a>
               <button type="button" onClick={closePanel}>Close (Esc)</button>
             </div>
-            <SailingDirection entry={openEntry} total={total} />
+            <div dangerouslySetInnerHTML={{ __html: panelHtml(openEntry.slug) }} />
           </aside>
         </>
       )}

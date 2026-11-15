@@ -8,7 +8,7 @@ function rgb(hex) {
   return `vec3(${parts.join(", ")})`;
 }
 
-export const SOUNDING_CELLS = 20;
+export const SOUNDING_CELLS = 30;
 export const GRID = 256;
 
 export const vertexShader = `

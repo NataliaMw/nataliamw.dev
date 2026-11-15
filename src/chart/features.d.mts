@@ -9,7 +9,6 @@ export type Feature = {
   lat: number;
   surveyed: { iso: string; text: string };
   year: string;
-  label: { side: "left" | "right"; dy: number };
 };
 export const STATUS: string[];
 export const SYMBOLS: string[];

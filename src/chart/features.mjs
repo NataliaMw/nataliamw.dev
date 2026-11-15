@@ -15,7 +15,6 @@ export const FEATURES = [
     lat: -2.1846,
     surveyed: { iso: "2026-11-13", text: "13 Nov 2026" },
     year: "2026",
-    label: { side: "left", dy: -6 },
   },
   {
     slug: "cold-case",
@@ -28,7 +27,6 @@ export const FEATURES = [
     lat: -2.16528,
     surveyed: { iso: "2026-07-21", text: "21 Jul 2026" },
     year: "2026",
-    label: { side: "left", dy: -4 },
   },
   {
     slug: "finding-mary",
@@ -41,7 +39,6 @@ export const FEATURES = [
     lat: -2.22531,
     surveyed: { iso: "2026-11-07", text: "7 Nov 2026" },
     year: "2026",
-    label: { side: "right", dy: -8 },
   },
   {
     slug: "aegis",
@@ -54,7 +51,6 @@ export const FEATURES = [
     lat: -2.23559,
     surveyed: { iso: "2026-03-29", text: "29 Mar 2026" },
     year: "2026",
-    label: { side: "right", dy: -10 },
   },
   {
     slug: "because-therefore",
@@ -67,7 +63,6 @@ export const FEATURES = [
     lat: -2.26486,
     surveyed: { iso: "2026-07-21", text: "21 Jul 2026" },
     year: "2026",
-    label: { side: "left", dy: 10 },
   },
   {
     slug: "kaggriculture",
@@ -80,7 +75,6 @@ export const FEATURES = [
     lat: -2.28336,
     surveyed: { iso: "2026-09-30", text: "30 Sep 2026" },
     year: "2026",
-    label: { side: "left", dy: 4 },
   },
   {
     slug: "band-of-agents",
@@ -93,7 +87,6 @@ export const FEATURES = [
     lat: -2.26572,
     surveyed: { iso: "2026-06-19", text: "19 Jun 2026" },
     year: "2026",
-    label: { side: "left", dy: -4 },
   },
   {
     slug: "paso-del-nino",
@@ -106,7 +99,6 @@ export const FEATURES = [
     lat: -2.28757,
     surveyed: { iso: "2026-10-27", text: "27 Oct 2026" },
     year: "2026",
-    label: { side: "left", dy: 8 },
   },
   {
     slug: "aqui-aprenderas",
@@ -119,7 +111,6 @@ export const FEATURES = [
     lat: -2.31025,
     surveyed: { iso: "2026-07-21", text: "21 Jul 2026" },
     year: "2026",
-    label: { side: "right", dy: -6 },
   },
 ];
 

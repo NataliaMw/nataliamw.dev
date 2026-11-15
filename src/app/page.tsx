@@ -5,7 +5,7 @@ import { SailingDirection } from "@/components/SailingDirection";
 import { Notes } from "@/components/Notes";
 import { Corrections } from "@/components/Corrections";
 import { assertCaseStudies } from "@/content/caseStudies";
-import { buildEntries } from "@/lib/chart-data";
+import { buildEntries, toClientEntry } from "@/lib/chart-data";
 
 assertCaseStudies();
 
@@ -15,7 +15,7 @@ export default function Home() {
     <div className="page">
       <Masthead />
       <main>
-        <ChartSheet entries={entries} />
+        <ChartSheet entries={entries.map(toClientEntry)} />
         <div className="below">
           <IndexToSoundings entries={entries} />
           <section id="directions" aria-labelledby="directions-h">

@@ -386,6 +386,12 @@ export function publicClaimText(claim: Claim): string {
   return claim.status === "unsurveyed" && claim.publicText ? claim.publicText : claim.text;
 }
 
+const toPublic = (claim: Claim): Claim => ({ ...claim, text: publicClaimText(claim), publicText: undefined });
+
+export function publicStudy(study: CaseStudy): CaseStudy {
+  return { ...study, built: study.built.map(toPublic), result: study.result.map(toPublic), placing: toPublic(study.placing), errata: study.errata.map(toPublic) };
+}
+
 export function collectGaps(studies: CaseStudy[]): string[] {
   return studies.flatMap((study) =>
     [...study.built, ...study.result, study.placing, ...study.errata]
