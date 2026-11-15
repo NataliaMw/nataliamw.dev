@@ -1,0 +1,11 @@
+export const LOW_WATER_METRES: number;
+export const HIGH_WATER_METRES: number;
+export const STATE_SPLIT_METRES: number;
+export function clampTide(metres: number): number;
+export function parseTideHash(hash: string): number | null;
+export function formatTideHash(metres: number): string;
+export function tideState(metres: number): "low" | "high";
+export function stateMetres(state: "low" | "high"): number;
+export function reliefProgress(metres: number): number;
+export function stepTide(metres: number, direction: number, step?: number): number;
+export function tideLabel(metres: number): string;

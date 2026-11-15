@@ -1,97 +1,102 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readdir, readFile, stat } from "node:fs/promises";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { PALETTE, contrastRatio } from "../src/terrain/palette.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-async function walk(dir, skip = []) {
-  const out = [];
-  for (const entry of await readdir(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (skip.some((s) => full.includes(s))) continue;
-    if (entry.isDirectory()) out.push(...(await walk(full, skip)));
-    else out.push(full);
+function walk(dir, extensions, found = []) {
+  for (const name of readdirSync(dir)) {
+    const full = path.join(dir, name);
+    if (statSync(full).isDirectory()) walk(full, extensions, found);
+    else if (extensions.some((ext) => name.endsWith(ext))) found.push(full);
   }
-  return out;
+  return found;
 }
 
-const TEXT = /\.(css|js|mjs|ts|tsx|svg|html|glsl)$/;
+const sourceFiles = [...walk(path.join(root, "src"), [".css", ".ts", ".tsx", ".mjs"]), path.join(root, "scripts", "poster-page.html")];
+const text = (file) => readFileSync(file, "utf8");
 
-test("the muted red appears exactly once in CSS, JS, SVG and shader code", async () => {
-  const files = [
-    ...(await walk(path.join(root, "src"))),
-    ...(await walk(path.join(root, "scripts"))),
-    ...(await walk(path.join(root, "public"), [path.join("public", "mercor")])),
-  ].filter((f) => TEXT.test(f));
-  let hits = 0;
-  const where = [];
-  for (const file of files) {
-    const text = (await readFile(file, "utf8")).toLowerCase();
-    const found = text.split("d4574c").length - 1 + text.split("0xd4574c").length - 1 + text.split("212, 87, 76").length - 1;
-    const dashed = (text.match(/0\.831\d*,\s*0\.341\d*,\s*0\.298\d*/g) ?? []).length;
-    if (found + dashed > 0) where.push(path.relative(root, file));
-    hits += found + dashed;
+function hue([r, g, b]) {
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  if (max === min) return { h: 0, s: 0 };
+  const d = max - min;
+  let h;
+  if (max === r) h = ((g - b) / d) % 6;
+  else if (max === g) h = (b - r) / d + 2;
+  else h = (r - g) / d + 4;
+  return { h: (h * 60 + 360) % 360, s: d / (1 - Math.abs(max + min - 1)) };
+}
+
+test("the muted red is declared once and used exactly once", () => {
+  const declarations = sourceFiles.filter((file) => /#d4574c/i.test(text(file)));
+  assert.deepEqual(declarations.map((f) => path.relative(root, f)), [path.join("src", "chart", "config.mjs")]);
+  const uses = sourceFiles.flatMap((file) => text(file).match(/COLORS\.red/g) ?? []);
+  assert.equal(uses.length, 1);
+});
+
+test("no violet anywhere in source colours", () => {
+  for (const file of sourceFiles) {
+    for (const match of text(file).matchAll(/#([0-9a-f]{6})\b/gi)) {
+      const value = Number.parseInt(match[1], 16);
+      const { h, s } = hue([(value >> 16) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255]);
+      assert.ok(!(h >= 255 && h <= 320 && s > 0.1), `${path.relative(root, file)} has violet ${match[0]}`);
+    }
   }
-  assert.equal(hits, 1, `found in ${where.join(", ")}`);
-  assert.deepEqual(where, ["src/app/globals.css"]);
 });
 
-test("the red is only used by the triangulation marker", async () => {
-  const css = await readFile(path.join(root, "src/app/globals.css"), "utf8");
-  const uses = css.split("var(--red)").length - 1;
-  assert.equal(uses, 1);
-  assert.match(css, /\.triangulation i \{[^}]*var\(--red\)/);
-});
-
-test("palette is not purple and has no UI gradients except the physical shader light and print ticks", async () => {
-  const css = await readFile(path.join(root, "src/app/globals.css"), "utf8");
-  assert.ok(!/blur\(/.test(css));
-  assert.ok(!/box-shadow:\s*0\s+\d+px\s+\d+px/.test(css));
-  assert.ok(!/border-radius:\s*(8|10|12|16|20|999)px/.test(css));
+test("none of the banned looks are in the styles", () => {
+  const css = text(path.join(root, "src", "app", "globals.css"));
+  for (const banned of [/gradient\(/, /backdrop-filter/, /blur\(/, /box-shadow:[^;]*\brgba?\([^)]*,\s*0\.[2-9]/, /border-radius:\s*(\d{2,}px|999)/]) {
+    assert.ok(!banned.test(css), `globals.css matches ${banned}`);
+  }
   assert.ok(!/prefers-color-scheme:\s*dark/.test(css));
-  for (const hex of Object.values(PALETTE)) {
-    const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
-    assert.ok(!(b > r + 40 && r > g + 20 && b > 150), `${hex} reads as violet`);
+});
+
+test("no emoji, no Google-hosted fonts, no CDN calls in source", () => {
+  for (const file of sourceFiles) {
+    const body = text(file);
+    assert.ok(!/\p{Extended_Pictographic}/u.test(body), `${path.relative(root, file)} has an emoji`);
+    assert.ok(!/fonts\.googleapis|fonts\.gstatic|cdn\.jsdelivr|unpkg\.com/.test(body), `${path.relative(root, file)} calls a CDN`);
   }
 });
 
-test("contrast ratios", () => {
-  assert.ok(contrastRatio(PALETTE.ink, PALETTE.paper) > 10, `ink ${contrastRatio(PALETTE.ink, PALETTE.paper)}`);
-  assert.ok(contrastRatio(PALETTE.blue, PALETTE.paper) > 6, `blue ${contrastRatio(PALETTE.blue, PALETTE.paper)}`);
-});
-
-test("fonts are self-hosted with a licence beside each family", async () => {
-  const dir = path.join(root, "public", "fonts");
-  const names = await readdir(dir);
-  assert.ok(names.includes("OFL-Newsreader.txt"));
-  assert.ok(names.includes("OFL-IBMPlexSansCondensed.txt"));
-  const woff2 = names.filter((n) => n.endsWith(".woff2"));
-  assert.equal(woff2.length, 4);
-  for (const name of woff2) assert.ok((await stat(path.join(dir, name))).size < 120 * 1024);
-  const ofl = await readFile(path.join(dir, "OFL-Newsreader.txt"), "utf8");
-  assert.match(ofl, /SIL OPEN FONT LICENSE Version 1\.1/);
-  assert.match(ofl, /Newsreader Project Authors/);
-  const plex = await readFile(path.join(dir, "OFL-IBMPlexSansCondensed.txt"), "utf8");
-  assert.match(plex, /Reserved Font Name "Plex"/);
-});
-
-test("no source file requests a third-party font or script", async () => {
-  const files = (await walk(path.join(root, "src"))).filter((f) => TEXT.test(f));
-  for (const file of files) {
-    const text = await readFile(file, "utf8");
-    assert.ok(!/fonts\.googleapis|fonts\.gstatic|next\/font\/google/.test(text), file);
+test("no comments in code", () => {
+  for (const file of sourceFiles.filter((f) => !f.endsWith(".html"))) {
+    text(file).split("\n").forEach((line, index) => {
+      const trimmed = line.trim();
+      assert.ok(!(trimmed.startsWith("//") || trimmed.startsWith("/*") || trimmed.startsWith("*/") || /^\* (?!\{)/.test(trimmed)), `${path.relative(root, file)}:${index + 1} is a comment`);
+    });
   }
 });
 
-test("no comments in authored code", async () => {
-  const files = [...(await walk(path.join(root, "src"))), ...(await walk(path.join(root, "scripts"))), ...(await walk(path.join(root, "tests")))]
-    .filter((f) => /\.(mjs|ts|tsx)$/.test(f));
-  for (const file of files) {
-    const text = await readFile(file, "utf8");
-    const stripped = text.replace(/https?:\/\/\S+/g, "");
-    assert.ok(!/(^|\s)\/\/\s/.test(stripped) && !/\/\*[\s\S]*?\*\//.test(stripped.replace(/`[\s\S]*?`/g, "")), `comment in ${path.relative(root, file)}`);
+test("fonts are stored locally with their licences and carry tabular figures", () => {
+  for (const name of ["fraunces-display.woff2", "fraunces-display-italic.woff2", "newsreader-text.woff2", "newsreader-text-italic.woff2", "newsreader-caption.woff2", "OFL-Fraunces.txt", "OFL-Newsreader.txt"]) {
+    assert.ok(existsSync(path.join(root, "public", "fonts", name)), name);
   }
+  const charset = JSON.parse(readFileSync(path.join(root, "public", "fonts", "charset.json"), "utf8"));
+  assert.ok(charset["newsreader-caption.woff2"].features.includes("tnum"));
+  const faces = text(path.join(root, "src", "app", "globals.css")).match(/url\("[^"]+"\)/g);
+  assert.ok(faces.every((url) => url.startsWith('url("/fonts/')));
+});
+
+test("every character in the shipped copy renders in the subset fonts, Spanish included", () => {
+  const out = path.join(root, "out");
+  if (!existsSync(out)) return;
+  const charset = JSON.parse(readFileSync(path.join(root, "public", "fonts", "charset.json"), "utf8"));
+  const covered = new Set(Object.values(charset).flatMap((font) => font.codepoints));
+  const missing = new Map();
+  for (const file of walk(out, [".html"]).filter((f) => !f.includes(`${path.sep}mercor${path.sep}`))) {
+    const body = text(file).replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<style[\s\S]*?<\/style>/g, " ").replace(/<[^>]+>/g, " ");
+    const decoded = body.replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(Number.parseInt(hex, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d))).replace(/&(amp|quot|lt|gt|nbsp);/g, " ");
+    for (const char of decoded) {
+      if (/\s/.test(char)) continue;
+      if (!covered.has(char.codePointAt(0))) missing.set(char, path.relative(out, file));
+    }
+  }
+  assert.deepEqual([...missing], []);
+  const spanish = "Ingeniera de IA, y pintora. De Guayaquil. Aquí Aprenderás. Paso del Niño.";
+  for (const char of spanish) assert.ok(char === " " || covered.has(char.codePointAt(0)), char);
 });

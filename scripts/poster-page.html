@@ -1,0 +1,26 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: "Newsreader Caption"; src: url("/public/fonts/newsreader-caption.woff2"); }
+html, body { margin: 0; background: #f6ecc8; }
+canvas { display: block; }
+</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js" } }</script>
+<canvas id="c"></canvas>
+<script type="module">
+import { createChartScene, loadHeights } from "/src/chart/scene.mjs";
+await document.fonts.load('64px "Newsreader Caption"');
+const heights = await loadHeights("/public/chart/heightmap-256.png");
+window.renderPoster = async ({ mode, tide, width, height, dpr }) => {
+  const canvas = document.getElementById("c");
+  const scene = createChartScene({ canvas, heights, mode, fontFamily: '"Newsreader Caption"', preserveDrawingBuffer: true });
+  scene.setSize(width, height, dpr);
+  scene.setTide(tide);
+  scene.render();
+  const marks = scene.projectAll();
+  const url = canvas.toDataURL("image/png");
+  scene.dispose();
+  return { url, marks };
+};
+window.posterReady = true;
+</script>

@@ -2,23 +2,23 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Natalia Mawyin. Hoja Guayaquil",
+  title: "Natalia Mawyin. Chart No. 1, Estero Salado",
   description:
-    "Survey sheet of Natalia Mawyin Cabay, engineer from Guayaquil: nine case studies as numbered stations, each claim marked surveyed, reported or unsurveyed.",
+    "Portfolio of Natalia Mawyin, AI engineer and painter from Guayaquil, drawn as a survey chart of the Estero Salado: nine case studies as charted features, each with what failed.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#F4EDED",
+  themeColor: "#f6ecc8",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
       <head>
-        <link rel="preload" href="/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        <link rel="preload" href="/fonts/furniture-regular-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/fraunces-display.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/newsreader-text.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body>{children}</body>
     </html>

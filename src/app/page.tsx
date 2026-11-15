@@ -1,68 +1,40 @@
-import Link from "next/link";
 import { Masthead } from "@/components/Masthead";
-import { Sheet } from "@/components/Sheet";
-import { assertCaseStudies, caseStudies } from "@/content/caseStudies";
+import { ChartSheet } from "@/components/ChartSheet";
+import { IndexToSoundings } from "@/components/IndexToSoundings";
+import { SailingDirection } from "@/components/SailingDirection";
+import { Notes } from "@/components/Notes";
+import { Corrections } from "@/components/Corrections";
+import { assertCaseStudies } from "@/content/caseStudies";
+import { buildEntries } from "@/lib/chart-data";
 
 assertCaseStudies();
 
 export default function Home() {
+  const entries = buildEntries();
   return (
-    <div className="sheet-page">
-      <div className="ruler" aria-hidden="true" />
-      <Masthead current="sheet" />
-      <main style={{ display: "contents" }}>
-        <Sheet />
-        <div className="body-column">
-          <section aria-labelledby="stations-heading">
-            <div className="section-head">
-              <h2 id="stations-heading">Nine stations, nine case studies</h2>
-            </div>
-            <ol className="station-list">
-              {caseStudies.map((study, index) => (
-                <li key={study.slug}>
-                  <span className="number furniture">{String(index + 1).padStart(2, "0")}</span>
-                  <div>
-                    <h3>
-                      <Link href={`/work/${study.slug}/`} prefetch={false}>{study.title}</Link>
-                    </h3>
-                    <p>{study.line}</p>
-                    <p className="furniture">
-                      {study.context} · {study.period}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ol>
+    <div className="page">
+      <Masthead />
+      <main>
+        <ChartSheet entries={entries} />
+        <div className="below">
+          <IndexToSoundings entries={entries} />
+          <section id="directions" aria-labelledby="directions-h">
+            <p className="sheetno">Sailing Directions</p>
+            <h2 id="directions-h" className="section-title">What each feature is, what came of it, and what failed</h2>
+            {entries.map((entry) => (
+              <SailingDirection key={entry.slug} entry={entry} total={entries.length} />
+            ))}
           </section>
-          <section aria-labelledby="method-heading" style={{ marginTop: 48 }}>
-            <div className="section-head">
-              <h2 id="method-heading">How the sheet is drawn</h2>
-            </div>
-            <div className="method">
-              <p>
-                The relief follows the rules Eduard Imhof set down in 1965. The lamp sits at the upper left. Higher ground is brighter.
-                Shadows are tinted blue and teal and never black, and sunlit slopes run warm. Contrast is highest at the peaks and lowest in
-                the valleys. Each rule is a constant in the shader, and the same constants draw the still frames you see without WebGL.
-              </p>
-              <p>
-                The terrain is a real 90 by 60 km block around Guayaquil, from open elevation tiles, drawn three times taller than it is.
-                The estuary waterline moves with a sum of five tidal constituents evaluated at your clock. It is a model for the picture. It
-                is not a tide table, and no level is printed in metres.
-              </p>
-            </div>
-          </section>
+          <Notes />
+          <Corrections />
         </div>
       </main>
-      <footer className="site-foot furniture">
-        <span>
-          <a href="https://github.com/NataliaMw">github.com/NataliaMw</a> ·{" "}
-          <a href="https://www.linkedin.com/in/nmawyin">linkedin.com/in/nmawyin</a> · <Link href="/cv/">Index (CV)</Link> ·{" "}
-          <Link href="/?plain=1">Plain version</Link>
-        </span>
-        <span>
-          Terrain: AWS Terrain Tiles; SRTM and GMTED2010 data courtesy of the U.S. Geological Survey. Type: Newsreader and IBM Plex Sans
-          Condensed (renamed Hoja Furniture), SIL Open Font License 1.1.
-        </span>
+      <footer className="site-foot">
+        <p>Chart No. 1, Estero Salado, Guayaquil. Edition of November 2026. Natalia Mawyin. Not for navigation.</p>
+        <p>
+          <a href="https://github.com/NataliaMw" rel="noopener">github.com/NataliaMw</a>, <a href="https://www.linkedin.com/in/nmawyin" rel="noopener">linkedin.com/in/nmawyin</a>.
+          Water and banks from OpenStreetMap contributors (ODbL). Land from AWS Terrain Tiles, SRTM and GMTED2010 courtesy of the U.S. Geological Survey.
+        </p>
       </footer>
     </div>
   );

@@ -1,42 +1,15 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Masthead } from "@/components/Masthead";
-import { assertCaseStudies, caseStudies } from "@/content/caseStudies";
+import { IndexToSoundings } from "@/components/IndexToSoundings";
+import { buildEntries } from "@/lib/chart-data";
 
-assertCaseStudies();
+export const metadata: Metadata = { title: "Index to Soundings. Chart No. 1", description: "Nine charted features of Natalia Mawyin's portfolio." };
 
-export const metadata: Metadata = {
-  title: "Stations. Hoja Guayaquil",
-  description: "Nine case studies as numbered survey stations. Each claim is marked surveyed, reported or unsurveyed.",
-};
-
-export default function Stations() {
+export default function WorkPage() {
   return (
-    <div className="index-page">
-      <div className="ruler" aria-hidden="true" />
-      <Masthead current="stations" />
-      <header className="station-head">
-        <h1>Nine stations</h1>
-        <p className="line">Each entry says what was built, what came out of it, and what went wrong.</p>
-      </header>
-      <main className="index-body">
-        <ol className="station-list" style={{ maxWidth: "none" }}>
-          {caseStudies.map((study, index) => (
-            <li key={study.slug}>
-              <span className="number furniture">{String(index + 1).padStart(2, "0")}</span>
-              <div>
-                <h3>
-                  <Link href={`/work/${study.slug}/`} prefetch={false}>{study.title}</Link>
-                </h3>
-                <p>{study.line}</p>
-                <p className="furniture">
-                  {study.context} · {study.period}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </main>
+    <div className="page">
+      <Masthead />
+      <main className="below"><IndexToSoundings entries={buildEntries()} /></main>
     </div>
   );
 }

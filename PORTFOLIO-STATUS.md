@@ -1,4 +1,20 @@
-# Portfolio status, 2026-11-13
+# Portfolio status, 2026-11-14
+
+## Branch carta-estero-salado-2026-11 (local only, not pushed)
+
+- Rebuild of this app as Carta del Estero Salado. Direction in `docs/ART-DIRECTION.md`. Screenshots in `docs/review/round-1/` (files named chart-*, 3d-frame-*, direction-*, notes-*, corrections-*, no-webgl-*, no-js-*, reduced-motion-*; the older Hoja-era files in that folder are stale and were left because deletion was blocked).
+- Rebuild data and posters with `npm run fetch`, `npm run bake`, `npm run posters`. Review shots with `npm run shoot`.
+- `npm run lint`, `npm run build` and `npm test` pass. First load is about 445 KB, not the 400 KB target.
+- The live site is still the plain HTML one at nataliamw.github.io. Nothing was deployed or pushed.
+
+## Needs Natalia
+
+- Every `[NATALIA: ...]` note on the page (tide range, home chart, flagship, painting photos, bilingual choice, Kaggriculture result, INOCAR symbol check).
+- Read every Sailing Direction once.
+
+---
+
+Earlier status (portfolio-refresh-2026-11, superseded by the rebuild above):
 
 ## Which version is live
 

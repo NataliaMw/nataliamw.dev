@@ -1,19 +1,15 @@
 import Link from "next/link";
 
-export function Masthead({ current }: { current?: "sheet" | "stations" | "index" }) {
+export function Masthead() {
   return (
-    <header className="masthead furniture">
-      <Link href="/" aria-current={current === "sheet" ? "page" : undefined}>
-        Hoja Guayaquil
-      </Link>
+    <header className="masthead">
+      <Link href="/" className="masthead-title">Chart No. 1 <i>Estero Salado</i></Link>
       <nav aria-label="Sheet">
-        <Link href="/work/" aria-current={current === "stations" ? "page" : undefined}>
-          Stations
-        </Link>
-        <Link href="/cv/" aria-current={current === "index" ? "page" : undefined}>
-          Index (CV)
-        </Link>
-        <Link href="/?plain=1">Plain</Link>
+        <Link href="/#index">Index to Soundings</Link>
+        <Link href="/#directions">Sailing Directions</Link>
+        <Link href="/#notes">Notes and Cautions</Link>
+        <Link href="/cv/">Table of Corrections</Link>
+        <Link href="/resume/">Plain resume</Link>
       </nav>
     </header>
   );

@@ -1,0 +1,51 @@
+{
+  "region": {
+    "west": -80.06,
+    "east": -79.86,
+    "south": -2.34,
+    "north": -2.14,
+    "grid": 256,
+    "work": 1024,
+    "tileZoom": 11
+  },
+  "height": {
+    "minMetres": -16,
+    "maxMetres": 40
+  },
+  "depthModel": {
+    "edgeMetres": 0.6,
+    "reachMetres": 14,
+    "scaleMetres": 160,
+    "flatReachMetres": 190,
+    "flatLowMetres": 0.1,
+    "flatHighMetres": 3.6,
+    "landBaseMetres": 3.8,
+    "landRise": 0.04,
+    "landRiseCapMetres": 300
+  },
+  "namedRiverWidthPx": {
+    "Río Guayas": 36,
+    "Río Daule": 24,
+    "Río Babahoyo": 24
+  },
+  "stats": {
+    "waterFraction": 0.136627197265625,
+    "deepestMetres": 14.938270568847656
+  },
+  "sources": {
+    "osm": {
+      "label": "OpenStreetMap contributors",
+      "licence": "ODbL 1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "fetched": "2026-11-14",
+      "host": "overpass-api.de"
+    },
+    "terrain": {
+      "label": "AWS Terrain Tiles (Terrarium), SRTM and GMTED2010 data courtesy of the U.S. Geological Survey",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md"
+    }
+  },
+  "interpretive": "Channel depths are modelled from distance to the charted bank. Channels narrower than the 256 grid are deepened so they stay visible. Named rivers without charted banks are given an assumed width.",
+  "sha256": "b45cface0c82914592c5a0fdd78f9a6ff6455c3e44656680fd40674750b234f4",
+  "bytes": 109397
+}
