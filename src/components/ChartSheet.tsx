@@ -20,6 +20,7 @@ import {
   tideState,
 } from "@/chart/tide.mjs";
 import type { ClientEntry } from "@/lib/chart-data";
+import { asset } from "@/lib/asset";
 import { Symbol } from "./Symbol";
 
 const pct = (value: number) => `${(value * 100).toFixed(2)}%`;
@@ -211,7 +212,7 @@ export function ChartSheet({ entries }: { entries: ClientEntry[] }) {
       if (!probe.getContext("webgl2")) return;
       try {
         const [{ createChartScene, loadHeights }] = await Promise.all([import("@/chart/scene.mjs"), document.fonts.load('64px "Newsreader Caption"')]);
-        const heights = await loadHeights("/chart/heightmap-256.png");
+        const heights = await loadHeights(asset("/chart/heightmap-256.png"));
         if (cancelled) return;
         const scene = createChartScene({ canvas, heights, mode: "desktop", fontFamily: '"Newsreader Caption", serif' });
         sceneRef.current = scene;
@@ -346,12 +347,12 @@ export function ChartSheet({ entries }: { entries: ClientEntry[] }) {
 
         <div ref={stageRef} className="stage" data-state={state} data-live={live} data-relief={showsRelief}>
           <picture className="poster poster-high">
-            <source media="(max-width: 760px)" srcSet="/chart/poster-phone-high.webp" type="image/webp" />
-            <img src="/chart/poster-desktop-high.webp" width={1500} height={1293} alt="Plan of the Estero Salado at high water: channels flooded in aqua and blue washes, soundings in small figures." fetchPriority="high" />
+            <source media="(max-width: 760px)" srcSet={asset("/chart/poster-phone-high.webp")} type="image/webp" />
+            <img src={asset("/chart/poster-desktop-high.webp")} width={1500} height={1293} alt="Plan of the Estero Salado at high water: channels flooded in aqua and blue washes, soundings in small figures." fetchPriority="high" />
           </picture>
           <picture className="poster poster-low">
-            <source media="(max-width: 760px)" srcSet="/chart/poster-phone-low.webp" type="image/webp" />
-            <img src={state === "low" || tide < HIGH_WATER_METRES - 0.3 ? "/chart/poster-desktop-low.webp" : undefined} width={1500} height={1293} alt="Plan of the Estero Salado at low water: the flats stand dry and only the channels hold water." loading="lazy" />
+            <source media="(max-width: 760px)" srcSet={asset("/chart/poster-phone-low.webp")} type="image/webp" />
+            <img src={state === "low" || tide < HIGH_WATER_METRES - 0.3 ? asset("/chart/poster-desktop-low.webp") : undefined} width={1500} height={1293} alt="Plan of the Estero Salado at low water: the flats stand dry and only the channels hold water." loading="lazy" />
           </picture>
           <canvas ref={canvasRef} className="live" aria-hidden="true" />
 
@@ -444,7 +445,7 @@ export function ChartSheet({ entries }: { entries: ClientEntry[] }) {
           <div className="scrim" onClick={closePanel} aria-hidden="true" />
           <aside ref={panelRef} className="panel" role="dialog" aria-modal="false" aria-label={`Sailing Direction: ${openEntry.title}`} tabIndex={-1}>
             <div className="panel-bar">
-              <a href={`/work/${openEntry.slug}/`}>Open as a page</a>
+              <a href={asset(`/work/${openEntry.slug}/`)}>Open as a page</a>
               <button type="button" onClick={closePanel}>Close (Esc)</button>
             </div>
             <div dangerouslySetInnerHTML={{ __html: panelHtml(openEntry.slug) }} />

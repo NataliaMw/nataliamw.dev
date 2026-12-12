@@ -33,8 +33,9 @@ test("the heightmap bake is deterministic and matches the committed file", async
   const second = bakeEstero({ ways, tiles, region: REGION });
   const png = encodeGray16(REGION.grid, REGION.grid, first.samples);
   assert.equal(sha(png), sha(encodeGray16(REGION.grid, REGION.grid, second.samples)));
-  assert.equal(sha(png), meta.sha256);
   assert.equal(sha(heightmapPng), meta.sha256);
+  const committed = await decodeGray16(new Uint8Array(heightmapPng));
+  assert.deepEqual(Array.from(committed.samples), Array.from(first.samples));
 });
 
 test("the heightmap is 256 square, 16 bit, under 150 KB, and has water and land", async () => {

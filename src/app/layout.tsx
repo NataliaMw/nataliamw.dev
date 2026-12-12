@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { asset } from "@/lib/asset";
 
 export const metadata: Metadata = {
   title: "Natalia Mawyin. Chart No. 1, Estero Salado",
@@ -17,8 +18,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <head>
-        <link rel="preload" href="/fonts/imfell-english.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        <link rel="preload" href="/fonts/newsreader-text.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href={asset("/fonts/imfell-english.woff2")} as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href={asset("/fonts/newsreader-text.woff2")} as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body>{children}</body>
     </html>

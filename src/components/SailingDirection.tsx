@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { Claim } from "@/content/caseStudies";
 import type { ChartEntry } from "@/lib/chart-data";
+import { asset } from "@/lib/asset";
 import { Inset } from "./Inset";
 import { Symbol } from "./Symbol";
 
@@ -59,7 +60,7 @@ function Plate({ entry }: { entry: ChartEntry }) {
   if (!plate) return null;
   return (
     <figure className="plate" data-shape={plate.height > plate.width ? "tall" : "wide"}>
-      <Image src={plate.src} alt={plate.alt} width={plate.width} height={plate.height} loading="lazy" />
+      <Image src={asset(plate.src)} alt={plate.alt} width={plate.width} height={plate.height} loading="lazy" />
       <figcaption>{plate.caption}</figcaption>
     </figure>
   );
